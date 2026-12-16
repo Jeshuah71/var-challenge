@@ -36,7 +36,7 @@ _Last updated: 2026-12-15 by Claude Code (Phase 0, revision 2)_
 | D1 | Players and ball drawn twice in `SoccerField.tsx` | **Resolved** in 4cd25e0 (single pass: VAR → players → ball) |
 | D2 | `drawVARLines.ts` untracked | **Resolved** in 4cd25e0 |
 | D3 | `strict` not enabled | **Resolved** in T1b |
-| D4 | Canvas not DPR-aware | Open → U2 |
+| D4 | Canvas not DPR-aware | **Resolved** in U2 (`GameCanvas` backing store = CSS px × DPR, `scene.ts` transform) |
 | D5 | Pitch functions private to `SoccerField.tsx` | **Resolved** in T1c (`drawPitch.ts`) |
 | D6 | `HALFWAY_LINE` not exported | **Resolved** in T1d |
 | D7 | Template README, `<title>` | Open → U9 |
@@ -88,3 +88,46 @@ C1–C6 complete on codex/engine. All 51 tests pass across nine files,
 including the 14 unchanged engine tests. Lint and production build pass.
 The property suite covers all four tiers and all three reference sources.
 C7 remains pending separate authorization.
+
+## Track B · Claude Code · 2026-12-15
+
+**U1–U2 complete on `claude/ui`.** Waiting for human visual approval before U3.
+
+Integrated directly with the merged engine: `useReducer(gameReducer)`, seeded from
+`?seed=&mode=` through `normalizeSeed`/`parseTimingMode`, with a `createSeed(Math.random)` fallback.
+No fixture, mock reducer or duplicated rule exists. The human and Codex files are unchanged
+(`git diff main` on `src/engine`, `src/types`, `src/utils`, the four draw primitives and `src/game` is empty).
+
+| Area | Files |
+|---|---|
+| Tokens and styles | `src/ui/styles/tokens.css`, `src/ui/styles/app.css` |
+| Shell | `src/ui/App.tsx`, `components/Header.tsx`, `Logo.tsx`, `HowToPlay.tsx` (native `<dialog>`) |
+| Game information | `components/Scoreboard.tsx` (round, difficulty, score, streak, segmented clock), `PitchCaption.tsx` (legend, attacking direction) |
+| Controls | `components/ActionArea.tsx` (start, ONSIDE/OFFSIDE, provisional review and results) |
+| Canvas | `components/GameCanvas.tsx`, `src/rendering/scene.ts`, `src/ui/canvas/framing.ts` |
+| Hooks | `useGame`, `useDecisionClock` (asks `getRemainingMs` each frame and dispatches `TIMEOUT`), `useApproach` (provisional), `useElementSize`, `useDevicePixelRatio` |
+| Display helpers | `src/ui/selectors.ts`: formatting and the live-region text only |
+
+**Validation:** `npm test` 73/73 (51 existing + 22 new UI tests in `framing.test.ts` and `selectors.test.ts`),
+`npm run lint` clean, `npm run build` clean. Original engine test SHA-256 is unchanged (`9104901f…89f7`).
+
+**Visual check:** headless Chromium at 1440×900, 1280×800, 390×844 (3×), 360×800 (2×), plus 390×664
+(mobile Safari with its toolbars showing). Every size has no horizontal overflow, no overlapping blocks,
+no button under 44 px and no clipped text. The decision buttons stay above the fold at every size.
+A property test projects every player from 1,000 rounds into a 360 px portrait canvas and asserts that no marker is clipped.
+
+**Provisional until later tasks** (each is marked `PROVISIONAL` in code):
+- U3: `useApproach` completes the approach on the next frame. There is no animation yet.
+- U4: ONSIDE/OFFSIDE work by mouse, touch and Tab+Enter. Arrow and O/F shortcuts and the timing-mode selector are not built yet.
+- U5: the review shows the human `drawVARLines`, the verdict and the distance (from `marginCm`) with no animation.
+- U6: the results strip shows the headline stats with Replay seed and New match.
+
+**Known limitations:**
+- The ball overlaps the passer's shirt number. The generator places the passer 1–2 m behind the ball
+  (CONTRACTS `RoundSetup.passer`), and the marker radius (1.6 m) plus the ball radius (0.8 m) is larger than that.
+  The UI keeps the ball on top because it can be the offside reference. A gap of 2.5 m or more would fix it,
+  but that is a contract change and needs a human decision.
+- `framePlay` does not tighten hard/expert rounds yet. The contract makes this optional.
+- `frameReview` (magnified review) is part of U5b.
+- `src/components/SoccerField.tsx` is no longer rendered. It is kept until the human approves removing it.
+- Typography uses the system font stack. A self-hosted display face would need approval.

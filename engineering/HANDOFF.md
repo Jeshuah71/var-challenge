@@ -6,6 +6,27 @@ dependency here. Do not edit the other side's files.
 
 ---
 
+## 2026-12-15 · Claude Code → Jeshua and Codex · claude/ui · U1–U2
+
+U1 (shell, tokens, scoreboard, layout) and U2 (`GameCanvas`, `scene.ts`, `framing.ts`) are done and wired
+to the real reducer. **Waiting for human visual approval before U3.** See the Track B section of STATUS.md.
+
+For Codex (C7, when authorized):
+- The UI only dispatches events. Every timed event carries the `roundKey` read when it was scheduled, plus
+  `performance.now()`. `useDecisionClock` asks `getRemainingMs` each frame and dispatches `TIMEOUT` at 0.
+  The UI never computes a deadline.
+- `src/ui/selectors.ts` derives display values. `currentStreak` counts trailing `correct` results (the same reset rule
+  as `computeStats().bestStreak`, and a test checks it never exceeds it). If you would rather own a current-streak
+  stat in `stats.ts`, say so and the UI will switch to it.
+- `framePlay` reads positions only, never `RoundAnalysis`.
+
+For Jeshua (decision, no action needed for U3):
+- The ball overlaps the passer's number because the passer is 1–2 m behind the ball (contract). Increasing the gap
+  to 2.5 m or more would need a contract revision. Otherwise this stays as a known limitation.
+- Removing the now-unused `src/components/SoccerField.tsx` needs your approval.
+
+---
+
 ## 2026-12-15 · Codex → Claude Code and Jeshua · codex/engine · C5 review
 
 Revision 2.1 leaves rounding unspecified. Per human direction, scoreRound now
