@@ -9,7 +9,8 @@ import { useEffect, useRef } from 'react'
 import { drawPlayer } from '../rendering/drawPlayer'
 import { drawBall } from '../rendering/drawBall'
 import { sampleScenario } from '../engine/sampleScenario'
-
+// Import the VAR visualization renderer.
+import { drawVARLines } from '../rendering/drawVARLines'
 import {
   CANVAS_WIDTH,
   CANVAS_HEIGHT,
@@ -275,17 +276,19 @@ function SoccerField() {
     // Draw both goals.
     drawGoals(ctx)
 
-    // Draw the attacking player receiving the pass.
+    // Draw the VAR analysis underneath the players.
+    drawVARLines(ctx, sampleScenario)
+
+    // Draw the attacking player.
     drawPlayer(ctx, sampleScenario.attacker)
 
-    // Iterate through all defenders and render each player.
+    // Draw all opposing players.
     sampleScenario.defenders.forEach((defender) => {
       drawPlayer(ctx, defender)
     })
 
-    // Draw the ball above the other graphical elements.
+    // Draw the soccer ball.
     drawBall(ctx, sampleScenario.ball)
-
   }, [])
 
   // Render a responsive canvas while preserving its aspect ratio.
