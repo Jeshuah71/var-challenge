@@ -36,9 +36,10 @@ Margin bands (centimeters) and the scoring proposal are in `CONTRACTS.md` rules 
 
 ## Track B — Claude (`claude/ui` worktree)
 
-Track B builds against `contracts.ts` using a temporary fixture (`src/ui/dev/fixtureRound.ts`) until Track A merges.
+Track A merged before Track B started, so Track B integrates directly with the real engine (`createInitialState`,
+`gameReducer`, `getRemainingMs`, `computeStats`). No fixture or mock reducer exists. Human visual approval is required after U2.
 
-- [ ] U1 App shell, design tokens (CSS custom properties), typography, scoreboard header, responsive layout
+- [x] U1 App shell, design tokens (CSS custom properties), typography, scoreboard header, responsive layout
 - [ ] U2 `GameCanvas` + `rendering/scene.ts` + `ui/canvas/framing.ts`: DPR scaling, view transform, adaptive portrait framing (P4) with unit tests
 - [ ] U3 Approach animation (rAF, easing, freeze at the pass), `prefers-reduced-motion` support. Every scheduled callback carries `state.roundKey`
 - [ ] U4 Decision controls: large ONSIDE/OFFSIDE buttons, keyboard (←/→ or O/F), countdown bar (hidden in practice), timing-mode selector on the start screen

@@ -1,0 +1,104 @@
+/*
+ * Design tokens for VAR Challenge.
+ *
+ * Every color, size and timing value the UI uses is defined here once, so the
+ * visual system stays consistent and can be tuned in one place. Components
+ * reference these through `var(--token)` and never hard-code values.
+ *
+ * Contrast notes (WCAG 2.1 AA, against --color-bg #F6F7F9):
+ *   --color-ink    #0B1B3F  ≈ 15.8 : 1
+ *   --color-ink-2  #34405C  ≈ 9.6 : 1
+ *   --color-ink-3  #5A647C  ≈ 5.5 : 1  (the lightest text color)
+ * On the navy scoreboard (#0A1633), white is ≈ 17.9 : 1 and --color-board-muted ≈ 8.6 : 1.
+ * Feedback colors on white: correct 5.0 : 1, incorrect 6.5 : 1.
+ */
+:root {
+  /* Surfaces */
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-line: #dde1e9;
+  --color-line-strong: #c4cad6;
+
+  /* Typography colors: deep navy, never pure black */
+  --color-ink: #0b1b3f;
+  --color-ink-2: #34405c;
+  --color-ink-3: #5a647c;
+  --color-ink-inverse: #ffffff;
+
+  /* Broadcast scoreboard */
+  --color-board: #0a1633;
+  --color-board-cell: #12224a;
+  --color-board-muted: #a9b4cf;
+  --color-board-rule: rgb(255 255 255 / 0.1);
+  --color-board-hover: #1b2f60;
+
+  /* Quiet hover wash for text buttons on light surfaces */
+  --color-hover-tint: #eef1f6;
+
+  /* Run-off grass. Mirrors RUN_OFF_COLOR in src/rendering/scene.ts. */
+  --color-run-off: #1b6a2c;
+
+  /*
+   * Team colors. These mirror the human-owned PLAYER_COLORS in
+   * src/rendering/drawPlayer.ts, so the legend matches the canvas exactly.
+   */
+  --color-attack: #2563eb;
+  --color-defend: #dc2626;
+  --color-keeper: #facc15;
+
+  /* VAR line colors, mirroring src/rendering/drawVARLines.ts */
+  --color-var-reference: #fb923c;
+  --color-var-attacker: #38bdf8;
+
+  /* Feedback */
+  --color-correct: #15803d;
+  --color-incorrect: #b91c1c;
+  --color-urgent: #f87171; /* ≈ 5.6 : 1 on the clock cell, so 16px mobile digits pass AA */
+  --color-focus: #2563eb;
+
+  /* Type. A system stack keeps the build dependency-free and renders crisply everywhere. */
+  --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable",
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-2xs: 0.6875rem; /* 11px: scoreboard labels only, always uppercase + bold */
+  --font-size-xs: 0.75rem;
+  --font-size-s: 0.875rem;
+  --font-size-m: 1rem;
+  --font-size-l: 1.25rem;
+  --font-size-xl: 1.625rem;
+  --font-size-2xl: 2.25rem;
+  --tracking-label: 0.08em;
+  --tracking-tight: -0.02em;
+
+  /* Spacing on a 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Shape and depth */
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --shadow-pitch: 0 1px 2px rgb(10 22 51 / 0.12), 0 12px 32px -12px rgb(10 22 51 / 0.35);
+  --shadow-button: 0 1px 2px rgb(10 22 51 / 0.08);
+
+  /* Layout */
+  --header-height: 3.5rem;
+  --stage-max: 70rem; /* 1120px */
+  --tap-target: 2.75rem; /* 44px minimum touch target (WCAG 2.5.5) */
+  --decision-height: 4.5rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+@media (max-width: 639px) {
+  :root {
+    --header-height: 3.25rem;
+    --decision-height: 4rem;
+  }
+}

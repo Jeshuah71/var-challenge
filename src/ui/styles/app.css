@@ -1,0 +1,950 @@
+/*
+ * VAR Challenge layout and components. Mobile rules live next to the desktop
+ * rules they change. All values come from tokens.css.
+ */
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-m);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
+}
+
+/* ---------- App frame ---------- */
+
+.app {
+  /*
+   * Vertical space taken by everything except the pitch (header, scoreboard,
+   * caption, controls and gaps). The stage width is derived from it, so on a
+   * laptop screen the whole game, controls included, fits without scrolling.
+   */
+  --chrome: 17.5rem;
+  /* 110 × 73 m: the full pitch plus 2.5 m of run-off on each side (framing.ts). */
+  --pitch-aspect: 110 / 73;
+  --pitch-aspect-number: 1.5068;
+  --gutter: var(--space-6);
+  /* As wide as the screen allows, but never so wide that the controls fall below the fold. */
+  --stage-width: min(
+    100% - 2 * var(--gutter),
+    var(--stage-max),
+    max(36rem, (100svh - var(--chrome)) * var(--pitch-aspect-number))
+  );
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.stage {
+  width: var(--stage-width);
+  margin: 0 auto;
+  padding-block: var(--space-4) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.site-header-inner {
+  /* Lines up with the stage. On phones the stage is edge to edge, so keep a gutter. */
+  width: min(var(--stage-width), 100% - 2 * var(--gutter));
+  height: var(--header-height);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-title {
+  font-size: inherit;
+  line-height: 1;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo-mark {
+  flex: none;
+}
+
+.logo-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  font-size: 1.125rem;
+  letter-spacing: var(--tracking-tight);
+}
+
+.logo-var {
+  font-weight: 850;
+}
+
+.logo-challenge {
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+
+.header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-3);
+  margin-right: calc(-1 * var(--space-3));
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-ink-2);
+  font-size: var(--font-size-s);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.header-link:hover {
+  background: var(--color-hover-tint);
+  color: var(--color-ink);
+}
+
+/* ---------- Scoreboard ---------- */
+
+.scoreboard {
+  background: var(--color-board);
+  color: var(--color-ink-inverse);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+
+.scoreboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr 0.85fr 1.5fr;
+}
+
+.sb-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-4);
+}
+
+.sb-cell + .sb-cell {
+  border-left: 1px solid var(--color-board-rule);
+}
+
+.sb-cell dt {
+  font-size: var(--font-size-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-board-muted);
+}
+
+.sb-cell dd {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: 2rem;
+}
+
+.sb-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-of {
+  font-size: var(--font-size-s);
+  font-weight: 600;
+  color: var(--color-board-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-level dd {
+  align-items: center;
+}
+
+.sb-pips {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+/* Rising bars, like a signal meter: taller bars for harder tiers. */
+.sb-pip {
+  width: 5px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.sb-pip:nth-child(1) { height: 8px; }
+.sb-pip:nth-child(2) { height: 11px; }
+.sb-pip:nth-child(3) { height: 14px; }
+.sb-pip:nth-child(4) { height: 17px; }
+
+.sb-pip[data-on="true"] {
+  background: var(--color-ink-inverse);
+}
+
+.sb-level-name {
+  font-size: var(--font-size-m);
+  font-weight: 700;
+}
+
+.sb-clock {
+  background: var(--color-board-cell);
+}
+
+.sb-clock dd {
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sb-clock-digits {
+  min-width: 3.1ch;
+  color: var(--color-board-muted);
+  transition: color var(--duration-fast) ease;
+}
+
+.sb-clock[data-running="true"] .sb-clock-digits {
+  color: var(--color-ink-inverse);
+}
+
+.sb-clock[data-urgent="true"] .sb-clock-digits {
+  color: var(--color-urgent);
+}
+
+.sb-unit {
+  margin-left: 1px;
+  font-size: var(--font-size-s);
+  font-weight: 700;
+}
+
+.sb-clock-untimed {
+  font-size: var(--font-size-m);
+  font-weight: 700;
+  color: var(--color-board-muted);
+}
+
+.sb-segments {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  max-width: 9rem;
+}
+
+.sb-segment {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.16);
+  overflow: hidden;
+}
+
+.sb-segment-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-board-muted);
+  transform-origin: left center;
+  /* Matches the clock's 100 ms tick, so the bar drains smoothly between updates. */
+  transition: transform 100ms linear, background-color var(--duration-fast) ease;
+}
+
+.sb-clock[data-running="true"] .sb-segment-fill {
+  background: var(--color-ink-inverse);
+}
+
+.sb-clock[data-urgent="true"] .sb-segment-fill {
+  background: var(--color-urgent);
+}
+
+/* ---------- Pitch ---------- */
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pitch-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 1.5rem;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--color-surface), 0 0 0 2.5px rgb(10 22 51 / 0.12);
+}
+
+.swatch-attack { background: var(--color-attack); }
+.swatch-defend { background: var(--color-defend); }
+.swatch-keeper { background: var(--color-keeper); }
+
+.swatch-receiver {
+  width: 12px;
+  height: 12px;
+  background: transparent;
+  border: 2px solid var(--color-ink);
+  box-shadow: none;
+}
+
+.direction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-2xs);
+  font-weight: 800;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.pitch-frame {
+  position: relative;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  /* Matches the canvas run-off color, so nothing flashes white before the first draw. */
+  background: var(--color-run-off);
+  box-shadow: var(--shadow-pitch);
+}
+
+.pitch-box {
+  width: 100%;
+  aspect-ratio: var(--pitch-aspect);
+}
+
+.pitch-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pitch-intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--color-ink-inverse);
+  background: rgb(10 22 51 / 0.72);
+}
+
+.pitch-intro-eyebrow {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.pitch-intro-title {
+  font-size: var(--font-size-2xl);
+  font-weight: 850;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+}
+
+.pitch-intro-copy {
+  max-width: 34ch;
+  font-size: var(--font-size-m);
+  color: rgb(255 255 255 / 0.9);
+}
+
+/* ---------- Controls ---------- */
+
+.action-area {
+  min-height: var(--decision-height);
+}
+
+.action-area:focus {
+  outline: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-m);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  cursor: default;
+}
+
+.button-primary {
+  min-height: 3.25rem;
+  background: var(--color-board);
+  color: var(--color-ink-inverse);
+}
+
+.button-primary:hover {
+  background: var(--color-board-hover);
+}
+
+.button-secondary {
+  min-height: 3.25rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1.5px var(--color-line-strong);
+}
+
+.button-secondary:hover {
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+
+.decision {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.button-decision {
+  min-height: var(--decision-height);
+  gap: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 2px var(--color-ink), var(--shadow-button);
+}
+
+.button-decision:hover:not(:disabled) {
+  background: var(--color-ink);
+  color: var(--color-ink-inverse);
+}
+
+.button-decision:disabled {
+  color: var(--color-ink-3);
+  box-shadow: inset 0 0 0 2px var(--color-line-strong);
+}
+
+.decision-glyph {
+  flex: none;
+}
+
+.decision-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+
+.decision-label {
+  font-size: var(--font-size-xl);
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.decision-hint {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-ink-3);
+}
+
+.button-decision:hover:not(:disabled) .decision-hint {
+  color: rgb(255 255 255 / 0.8);
+}
+
+.button-decision:disabled .decision-hint {
+  color: inherit;
+}
+
+/* Review, start and results panels share one strip shape. */
+.panel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: var(--decision-height);
+}
+
+.panel-start {
+  justify-content: space-between;
+}
+
+.panel-start .button {
+  min-width: 15rem;
+}
+
+.panel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-s);
+  color: var(--color-ink-2);
+}
+
+.panel-review,
+.panel-complete {
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  background: var(--color-surface);
+  border-radius: var(--radius-m);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.review-verdict,
+.complete-summary {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.review-word,
+.complete-title {
+  font-size: var(--font-size-xl);
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.review-detail,
+.complete-line {
+  font-size: var(--font-size-s);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.review-call {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-left: var(--space-6);
+  border-left: 1px solid var(--color-line);
+  line-height: 1.25;
+}
+
+.review-call-label {
+  font-size: var(--font-size-s);
+  color: var(--color-ink-2);
+}
+
+.review-call-result {
+  font-weight: 800;
+  color: var(--color-incorrect);
+}
+
+.review-call[data-correct="true"] .review-call-result {
+  color: var(--color-correct);
+}
+
+.complete-summary {
+  flex: 1;
+}
+
+.complete-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ---------- Rules dialog ---------- */
+
+.rules {
+  width: min(100% - 2rem, 34rem);
+  max-height: min(100% - 2rem, 40rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-m);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: 0 24px 64px -16px rgb(10 22 51 / 0.45);
+}
+
+.rules::backdrop {
+  background: rgb(10 22 51 / 0.55);
+}
+
+.rules-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+.rules-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rules-header h2 {
+  font-size: var(--font-size-l);
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+}
+
+.rules-close {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  margin-right: calc(-1 * var(--space-3));
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.rules-close:hover {
+  background: var(--color-hover-tint);
+  color: var(--color-ink);
+}
+
+/* Big tabular step numbers, like a broadcast graphic, instead of bullets. */
+.rules-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.rules-steps li {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 2.25rem 1fr;
+  color: var(--color-ink-2);
+  counter-increment: step;
+}
+
+.rules-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  font-size: var(--font-size-l);
+  font-weight: 850;
+  line-height: 1.2;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rules-steps strong {
+  color: var(--color-ink);
+}
+
+.rules h3 {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+  font-size: var(--font-size-2xs);
+  font-weight: 800;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.rules p,
+.rules-steps p {
+  color: var(--color-ink-2);
+  font-size: var(--font-size-s);
+}
+
+/* ---------- Phones (portrait) ---------- */
+
+@media (max-width: 639px) {
+  .app {
+    /*
+     * The portrait frame is the attacking half plus run-off, 62.5 × 73 m (framing.ts).
+     * The box is a little taller (4:5) to give phones a larger pitch. The
+     * spare height shows extra run-off above and below the touchlines.
+     */
+    --pitch-aspect: 4 / 5;
+    --gutter: var(--space-4);
+    --stage-width: 100%;
+  }
+
+  /* Edge to edge: on a phone every pixel of width goes to the pitch. */
+  .stage {
+    width: 100%;
+    padding-block: 0 var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .scoreboard {
+    border-radius: 0;
+  }
+
+  .scoreboard-grid {
+    grid-template-columns: 0.95fr 1.1fr 1fr 0.85fr;
+  }
+
+  .sb-cell {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .sb-cell dd {
+    min-height: 1.6rem;
+  }
+
+  .sb-value {
+    font-size: 1.25rem;
+  }
+
+  .sb-of {
+    font-size: var(--font-size-xs);
+  }
+
+  .sb-pips {
+    display: none;
+  }
+
+  .sb-level-name {
+    font-size: var(--font-size-s);
+  }
+
+  /* The clock becomes a slim full-width row under the four stat cells. */
+  .sb-clock {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: 6px;
+    border-left: 0;
+    border-top: 1px solid var(--color-board-rule);
+  }
+
+  .sb-cell.sb-clock {
+    border-left: 0;
+  }
+
+  .sb-clock dd {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .sb-clock .sb-value {
+    font-size: var(--font-size-m);
+  }
+
+  .sb-segments {
+    max-width: none;
+  }
+
+  .pitch-caption,
+  .action-area {
+    padding-inline: var(--gutter);
+  }
+
+  .pitch-frame {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /*
+   * Tall enough to fill the width at 4:5, but never so tall that the decision
+   * buttons drop below the fold. svh is the viewport height with mobile
+   * browser toolbars showing, the worst case. If the box comes out wider,
+   * framing.ts letterboxes the frame and shows more run-off at the sides.
+   */
+  .pitch-box {
+    aspect-ratio: auto;
+    height: max(18rem, min(100vw * 5 / 4, 100svh - var(--chrome)));
+  }
+
+  .pitch-caption {
+    gap: var(--space-2);
+  }
+
+  .legend {
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+  }
+
+  .legend li {
+    gap: 5px;
+  }
+
+  /* The arrow alone carries the meaning on phones. The label stays for screen readers. */
+  .direction-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .direction-arrow {
+    width: 32px;
+  }
+
+  .pitch-intro-title {
+    font-size: var(--font-size-xl);
+  }
+
+  .pitch-intro-copy {
+    font-size: var(--font-size-s);
+  }
+
+  .button-decision {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  .decision-label {
+    font-size: var(--font-size-l);
+  }
+
+  .decision-hint {
+    display: none;
+  }
+
+  .decision-glyph {
+    width: 26px;
+    height: 26px;
+  }
+
+  .panel {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .panel-start {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .panel-start .button {
+    min-width: 0;
+  }
+
+  .panel-start .panel-meta {
+    justify-content: center;
+    font-size: var(--font-size-xs);
+  }
+
+  .panel-review,
+  .panel-complete {
+    padding: var(--space-3);
+  }
+
+  .review-call {
+    padding-left: var(--space-3);
+  }
+
+  .panel-review > .button,
+  .complete-actions {
+    flex: 1 1 100%;
+  }
+
+  .complete-actions .button {
+    flex: 1;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
