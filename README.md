@@ -4,7 +4,7 @@
 
 VAR Challenge is a browser game about the hardest call in soccer. Each round the attack runs, the play freezes at the pass, and you decide: **onside or offside?** Then the VAR lines drop in and show you the exact distance.
 
-It is built with React 19, strict TypeScript, Vite and the Canvas 2D API. Every round is generated deterministically from a seed, so a link plays the same ten calls on any device.
+It is built with React 19, strict TypeScript, Vite and the Canvas 2D API. Every round is generated deterministically from a seed, so a link plays the same ten calls in any supported browser.
 
 ![Decision screen on desktop](docs/screenshots/1440x900-03-decision.png)
 
@@ -131,7 +131,24 @@ src/rendering/**   Canvas primitives (pitch, players, ball, VAR lines) + scene c
 
 ## Getting started
 
-Requirements: Node.js 22.12 or newer, plus npm.
+Requirements: Node.js **22.22.2+** (22 line), **24.15+** or **26+**, plus npm. The floor comes from jsdom and Vitest (see `engines` in `package.json`), and CI uses Node 24.
+
+### Browser support
+
+The game needs a browser with CSS container queries, `:has()`, `svh` units, `<dialog>` and canvas `roundRect`:
+
+| Browser | Minimum |
+|---|---|
+| Chrome / Edge | 108 |
+| Safari (macOS and iOS) | 16 |
+| Firefox | 121 |
+
+**Tested:** Chromium only (Playwright, desktop 1280 × 800 and a 390 × 844 touch phone). Safari and Firefox meet the feature requirements, but they are not covered by automated tests.
+
+Optional features degrade gracefully:
+- Without the Web Share API, Share results copies to the clipboard.
+- Without clipboard access, the page shows a message instead.
+- A browser that cannot encode canvas images says that the card could not be created.
 
 ```bash
 npm ci
