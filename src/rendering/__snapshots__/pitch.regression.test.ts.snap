@@ -1,0 +1,575 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`drawPitch regression > draws exactly the approved command sequence 1`] = `
+[
+  {
+    "args": [
+      "#238636",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      0,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#2a9442",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      105,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#238636",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      210,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#2a9442",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      315,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#238636",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      420,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#2a9442",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      525,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#238636",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      630,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#2a9442",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      735,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#238636",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      840,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#2a9442",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      945,
+      0,
+      105,
+      680,
+    ],
+    "op": "fillRect",
+  },
+  {
+    "args": [
+      "#ffffff",
+    ],
+    "op": "set:strokeStyle",
+  },
+  {
+    "args": [
+      3,
+    ],
+    "op": "set:lineWidth",
+  },
+  {
+    "args": [
+      1.5,
+      1.5,
+      1047,
+      677,
+    ],
+    "op": "strokeRect",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      525,
+      0,
+    ],
+    "op": "moveTo",
+  },
+  {
+    "args": [
+      525,
+      680,
+    ],
+    "op": "lineTo",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      525,
+      340,
+      91.5,
+      0,
+      6.283185307179586,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [
+      "#ffffff",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      525,
+      340,
+      4,
+      0,
+      6.283185307179586,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "fill",
+  },
+  {
+    "args": [
+      0,
+      138.4,
+      165,
+      403.2,
+    ],
+    "op": "strokeRect",
+  },
+  {
+    "args": [
+      0,
+      248.4,
+      55,
+      183.2,
+    ],
+    "op": "strokeRect",
+  },
+  {
+    "args": [
+      "#ffffff",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      110,
+      340,
+      4,
+      0,
+      6.283185307179586,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "fill",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      110,
+      340,
+      91.5,
+      -0.9259283967824675,
+      0.9259283967824675,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [
+      885,
+      138.4,
+      165,
+      403.2,
+    ],
+    "op": "strokeRect",
+  },
+  {
+    "args": [
+      995,
+      248.4,
+      55,
+      183.2,
+    ],
+    "op": "strokeRect",
+  },
+  {
+    "args": [
+      "#ffffff",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      940,
+      340,
+      4,
+      0,
+      6.283185307179586,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "fill",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      940,
+      340,
+      91.5,
+      2.2156642568073255,
+      4.06752105037226,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      0,
+      0,
+      10.000000000000002,
+      0,
+      1.5707963267948966,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      1050,
+      0,
+      10.000000000000002,
+      1.5707963267948966,
+      3.141592653589793,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      0,
+      680,
+      10.000000000000002,
+      4.71238898038469,
+      6.283185307179586,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      1050,
+      680,
+      10.000000000000002,
+      3.141592653589793,
+      4.71238898038469,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [],
+    "op": "save",
+  },
+  {
+    "args": [
+      "#ffffff",
+    ],
+    "op": "set:strokeStyle",
+  },
+  {
+    "args": [
+      "#ffffff",
+    ],
+    "op": "set:fillStyle",
+  },
+  {
+    "args": [
+      6,
+    ],
+    "op": "set:lineWidth",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      4,
+      303.4,
+    ],
+    "op": "moveTo",
+  },
+  {
+    "args": [
+      4,
+      376.6,
+    ],
+    "op": "lineTo",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      4,
+      303.4,
+      4,
+      0,
+      6.283185307179586,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "fill",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      4,
+      376.6,
+      4,
+      0,
+      6.283185307179586,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "fill",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      1046,
+      303.4,
+    ],
+    "op": "moveTo",
+  },
+  {
+    "args": [
+      1046,
+      376.6,
+    ],
+    "op": "lineTo",
+  },
+  {
+    "args": [],
+    "op": "stroke",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      1046,
+      303.4,
+      4,
+      0,
+      6.283185307179586,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "fill",
+  },
+  {
+    "args": [],
+    "op": "beginPath",
+  },
+  {
+    "args": [
+      1046,
+      376.6,
+      4,
+      0,
+      6.283185307179586,
+    ],
+    "op": "arc",
+  },
+  {
+    "args": [],
+    "op": "fill",
+  },
+  {
+    "args": [],
+    "op": "restore",
+  },
+]
+`;

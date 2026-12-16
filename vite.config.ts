@@ -20,5 +20,7 @@ export default defineConfig({
     // Unit and integration tests sit next to their source files. Playwright
     // specs in e2e/ use their own runner and must not be picked up here.
     include: ['src/**/*.test.{ts,tsx}'],
+    // Browser API stubs for jsdom files. Inert in the node environment.
+    setupFiles: ['src/ui/test/setup.ts'],
   },
 })
