@@ -8,11 +8,18 @@ import type { TimingMode } from '../../game/contracts'
  */
 export function HowToPlay({ timingMode }: { timingMode: TimingMode }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const windowText = describeWindow(timingMode)
 
   return (
     <>
-      <button type="button" className="header-link" onClick={() => dialogRef.current?.showModal()}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="header-link"
+        aria-haspopup="dialog"
+        onClick={() => dialogRef.current?.showModal()}
+      >
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
           <circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path d="M6.9 7a2.15 2.15 0 1 1 3.1 1.95c-.6.3-1 .8-1 1.45v.35" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -25,6 +32,8 @@ export function HowToPlay({ timingMode }: { timingMode: TimingMode }) {
         ref={dialogRef}
         className="rules"
         aria-labelledby="rules-title"
+        // Return focus to the button that opened the dialog. Not every browser does this for <dialog>.
+        onClose={() => triggerRef.current?.focus()}
         // A click on the backdrop lands on the <dialog> itself, never on its content.
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
       >

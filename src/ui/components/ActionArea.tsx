@@ -38,6 +38,15 @@ export function ActionArea({ state, dispatch, verdictVisible }: ActionAreaProps)
     target.focus({ preventScroll: true })
   }, [stage])
 
+  // The strip remounts when a match restarts from the results screen. The
+  // results' focused button is gone by then, so focus would sit on <body>.
+  // On the first page load (phase 'ready') nothing is moved.
+  useEffect(() => {
+    if (previousStage.current === 'ready') return
+    const active = document.activeElement
+    if (!active || active === document.body) areaRef.current?.focus({ preventScroll: true })
+  }, [])
+
   const result = reviewedResult(state)
   return (
     <div ref={areaRef} className="action-area" tabIndex={-1} data-phase={state.phase}>
@@ -116,7 +125,7 @@ function DecisionGlyph({ side }: { side: 'onside' | 'offside' }) {
 /** Shown while the lines are drawn (about 0.8 s), like a broadcast "VAR check" graphic. */
 function VarCheck() {
   return (
-    <div className="var-check" role="presentation">
+    <div className="var-check">
       <span className="var-check-pulse" aria-hidden="true" />
       <span className="var-check-label">VAR check</span>
       <span className="var-check-detail">Drawing the lines</span>
