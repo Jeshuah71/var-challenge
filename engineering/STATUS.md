@@ -72,3 +72,14 @@ No open contract items remain.
 - Stale events are rejected by `roundKey` and timestamp guards. Each round is scored exactly once, and this is enforced by invariants (rules 2 and 4).
 - Close calls stay distinguishable before the reveal without hinting at the answer: ball clearance, tier-based framing that uses positions only, and no highlights.
 - The 1,000-seed validation requirement is unchanged (rule 8).
+
+## Track A · Codex · 2026-12-15
+
+Rounds 1–3 use 200–500 cm, 4–6 use 75–199 cm, 7–8 use 25–74 cm and
+9–10 use 0–24 cm. Exact level is onside. TEST0 through TEST999 yielded
+5,008 offsides, 37 level calls and 398 own-half receivers across 10,000 rounds.
+
+Correct answers earn 100, 150, 200 or 250 points by ascending tier.
+Timed modes add floor(base × cap × remaining ms / window ms), with
+a 50% cap in standard and 25% in relaxed. Practice awards base only.
+Wrong answers and timeouts (including the exact deadline) earn zero.
