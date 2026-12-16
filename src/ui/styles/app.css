@@ -960,6 +960,10 @@ button {
   color: var(--color-ink-inverse);
 }
 
+.results-seed-group {
+  white-space: nowrap;
+}
+
 .results-title {
   font-size: var(--font-size-2xl);
   font-weight: 850;
@@ -1007,6 +1011,8 @@ button {
 
 .results-fact {
   display: grid;
+  /* Values line up along the bottom even when a label wraps to two lines. */
+  align-content: space-between;
   gap: 2px;
   padding: var(--space-3) var(--space-4);
   background: var(--color-board-cell);
@@ -1484,12 +1490,9 @@ button {
     row-gap: var(--space-2);
   }
 
+  /* One action per row on phones: every label stays on one line. */
   .results-actions .button {
-    flex: 1 1 calc(50% - var(--space-2));
-  }
-
-  .results-actions .button-primary {
-    flex-basis: 100%;
+    flex: 1 1 100%;
   }
 }
 

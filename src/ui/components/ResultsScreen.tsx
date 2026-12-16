@@ -73,8 +73,8 @@ export function ResultsScreen({ state, onPlayAgain, onNewMatch }: ResultsScreenP
     <section className="results" aria-labelledby="results-title">
       <div className="results-hero">
         <p className="results-eyebrow">
-          Full time · {MODE_LABEL[state.timingMode]} {modeWindowLabel(state.timingMode)} · Seed{' '}
-          <span className="mono results-seed">{state.seed}</span>
+          Full time · {MODE_LABEL[state.timingMode]} {modeWindowLabel(state.timingMode)} ·{' '}
+          <span className="results-seed-group">Seed <span className="mono results-seed">{state.seed}</span></span>
         </p>
         <h2 className="results-title" id="results-title" ref={headingRef} tabIndex={-1}>
           {rank.title}

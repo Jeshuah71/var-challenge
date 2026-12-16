@@ -105,6 +105,8 @@ export interface MeasurementOverlay {
   offside: boolean
   /** e.g. "42 cm". Drawn as a bracket label between the lines. */
   distanceLabel: string
+  /** Screen y of the dimension bracket, chosen by the caller to stay clear of the markers. */
+  bracketY: number
 }
 
 /**
@@ -114,7 +116,7 @@ export interface MeasurementOverlay {
  * even when it lies exactly on the reference line (a level call).
  */
 export function drawMeasurementOverlay(ctx: CanvasRenderingContext2D, overlay: MeasurementOverlay): void {
-  const { referenceX, attackerX, top, bottom, offside, distanceLabel } = overlay
+  const { referenceX, attackerX, top, bottom, offside, distanceLabel, bracketY } = overlay
   const left = Math.min(referenceX, attackerX)
   const width = Math.abs(attackerX - referenceX)
 
@@ -139,8 +141,8 @@ export function drawMeasurementOverlay(ctx: CanvasRenderingContext2D, overlay: M
   ctx.stroke()
   ctx.setLineDash([])
 
-  // Dimension bracket near the top, below the strip labels and the view toggle: |← 42 cm →|
-  const y = top + 62
+  // Dimension bracket: |← 42 cm →|
+  const y = bracketY
   ctx.strokeStyle = '#FFFFFF'
   ctx.lineWidth = 1.5
   ctx.beginPath()

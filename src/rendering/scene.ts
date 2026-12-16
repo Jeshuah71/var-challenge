@@ -270,6 +270,7 @@ function drawMagnified(
     bottom: height,
     offside: analysis.correctDecision === 'offside',
     distanceLabel: review.distanceLabel,
+    bracketY: bracketPosition(layout, round.scenario.attacker.position, analysis, height),
   })
   drawScaleBar(ctx, width - 14, height - 14, layout.pxPerMeter)
   const narrow = width < 480
@@ -280,6 +281,21 @@ function drawMagnified(
   if (!layout.resolvable) {
     drawChip(ctx, 10, height - 34, narrow ? `Too narrow to draw · ${review.distanceLabel}` : `Gap narrower than this screen can draw · measured ${review.distanceLabel}`)
   }
+}
+
+/**
+ * Where to draw the dimension bracket and its label (they span about 40 px
+ * downward from this y). With two strips, the divider between them is ideal:
+ * each marker sits at its strip's center, far from the edge. Otherwise the
+ * first candidate that clears both measured markers is used.
+ */
+function bracketPosition(layout: ReviewLayout, receiver: Position, analysis: RoundAnalysis, height: number): number {
+  if (layout.bands.length === 2) return layout.bands[1].top - 20
+  const [band] = layout.bands
+  const markerYs = [receiver, analysis.referencePosition].map(p => projectToBand(layout, band, p).y)
+  const clear = (y: number) => markerYs.every(m => m < y - 24 || m > y + 52)
+  const candidates = [62, height / 2 - 20, height - 110]
+  return candidates.find(clear) ?? 62
 }
 
 /** Stripes in drawPitch's colors with the same calmer saturation, in screen space. */
