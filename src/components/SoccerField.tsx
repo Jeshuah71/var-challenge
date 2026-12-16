@@ -5,6 +5,10 @@
  */
 
 import { useEffect, useRef } from 'react'
+// Import the reusable player rendering function.
+import { drawPlayer } from '../rendering/drawPlayer'
+import { drawBall } from '../rendering/drawBall'
+import { sampleScenario } from '../engine/sampleScenario'
 
 import {
   CANVAS_WIDTH,
@@ -270,6 +274,18 @@ function SoccerField() {
     drawCornerArcs(ctx)
     // Draw both goals.
     drawGoals(ctx)
+
+    // Draw the attacking player receiving the pass.
+    drawPlayer(ctx, sampleScenario.attacker)
+
+    // Iterate through all defenders and render each player.
+    sampleScenario.defenders.forEach((defender) => {
+      drawPlayer(ctx, defender)
+    })
+
+    // Draw the ball above the other graphical elements.
+    drawBall(ctx, sampleScenario.ball)
+
   }, [])
 
   // Render a responsive canvas while preserving its aspect ratio.
