@@ -10,6 +10,8 @@ interface ScoreboardProps {
   remainingMs: number | null
   windowMs: number | null
   clockRunning: boolean
+  /** Full time: the clock cell shows "FT" instead of a countdown. */
+  complete?: boolean
 }
 
 /**
@@ -18,7 +20,7 @@ interface ScoreboardProps {
  * phase changes; this strip updates silently to avoid constant chatter.
  */
 export function Scoreboard(props: ScoreboardProps) {
-  const { roundIndex, difficulty, score, streak, remainingMs, windowMs, clockRunning } = props
+  const { roundIndex, difficulty, score, streak, remainingMs, windowMs, clockRunning, complete = false } = props
   const round = formatRound(roundIndex)
   const level = difficulty ? DIFFICULTY_LEVEL[difficulty] : 0
 
@@ -58,7 +60,9 @@ export function Scoreboard(props: ScoreboardProps) {
         <div className="sb-cell sb-clock" data-running={clockRunning} data-urgent={clockRunning && remainingMs !== null && remainingMs <= 1000}>
           <dt>Clock</dt>
           <dd>
-            {remainingMs === null || windowMs === null ? (
+            {complete ? (
+              <span className="sb-clock-untimed">FT</span>
+            ) : remainingMs === null || windowMs === null ? (
               <span className="sb-clock-untimed">Untimed</span>
             ) : (
               <>

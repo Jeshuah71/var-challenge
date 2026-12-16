@@ -1,77 +1,67 @@
 import { useEffect, useRef, type Dispatch } from 'react'
-import { TOTAL_ROUNDS, type GameEvent, type GameState } from '../../game/contracts'
-import { computeStats } from '../../game/stats'
-import { createSeed } from '../../game/seed'
-import { describeVerdict, describeWindow, reviewedResult } from '../selectors'
+import { TOTAL_ROUNDS, type GameEvent, type GameState, type RoundResult } from '../../game/contracts'
+import { MEASUREMENT_NOTE, describeGap, explainResult, formatSeconds, reviewedResult } from '../selectors'
+import { ArrowRightIcon, CheckIcon, ClockIcon, CrossIcon } from './Icons'
 
 interface ActionAreaProps {
   state: GameState
   dispatch: Dispatch<GameEvent>
+  /** From useReviewSequence: the verdict appears once the lines finish drawing. */
+  verdictVisible: boolean
 }
 
-const MODE_LABEL = { standard: 'Standard', relaxed: 'Relaxed', practice: 'Practice' } as const
-
 /**
- * The control strip under the pitch. It always occupies the same space, and
- * its content follows the phase: start → decision buttons → review → results.
+ * The control strip under the pitch. It keeps a fixed minimum height in every
+ * phase, so the pitch never jumps. Its content follows the phase:
+ * how-it-works → decision buttons → VAR check → verdict.
  *
  * Every handler only dispatches a GameEvent. Timestamps come from
  * performance.now() at the moment of input, as the contract requires.
  */
-export function ActionArea({ state, dispatch }: ActionAreaProps) {
+export function ActionArea({ state, dispatch, verdictVisible }: ActionAreaProps) {
   const areaRef = useRef<HTMLDivElement>(null)
-  const previousPhase = useRef(state.phase)
+  const stage = state.phase === 'review' && verdictVisible ? 'verdict' : state.phase
+  const previousStage = useRef(stage)
 
-  // When a phase change removes the focused button, keyboard focus would fall
+  // When a stage change removes the focused button, keyboard focus would fall
   // back to <body>. Keep it in the control strip instead. A panel's preferred
   // target has data-autofocus. Decision buttons never take focus on their own,
   // so a held Enter key cannot answer the next round by accident.
   useEffect(() => {
     const area = areaRef.current
-    // Only react to real phase changes, never to the first render.
-    if (!area || previousPhase.current === state.phase) return
-    previousPhase.current = state.phase
+    if (!area || previousStage.current === stage) return
+    previousStage.current = stage
     const active = document.activeElement
-    if (active && active !== document.body && area.contains(active)) return
-    if (active && active !== document.body && active.isConnected) return
+    const focusLost = !active || active === document.body || active === area || !active.isConnected
+    if (!focusLost) return
     const target = area.querySelector<HTMLElement>('[data-autofocus]') ?? area
     target.focus({ preventScroll: true })
-  }, [state.phase])
+  }, [stage])
 
+  const result = reviewedResult(state)
   return (
     <div ref={areaRef} className="action-area" tabIndex={-1} data-phase={state.phase}>
-      {state.phase === 'ready' && <StartPanel state={state} dispatch={dispatch} />}
-      {(state.phase === 'approach' || state.phase === 'decision') && (
-        <DecisionControls state={state} dispatch={dispatch} />
+      {state.phase === 'ready' && <HowItWorks />}
+      {(state.phase === 'approach' || state.phase === 'decision') && <DecisionControls state={state} dispatch={dispatch} />}
+      {state.phase === 'review' && result && !verdictVisible && <VarCheck />}
+      {state.phase === 'review' && result && verdictVisible && (
+        <ReviewPanel state={state} result={result} onNext={() => dispatch({ type: 'NEXT_ROUND' })} />
       )}
-      {state.phase === 'review' && <ReviewPanel state={state} dispatch={dispatch} />}
-      {state.phase === 'complete' && <CompletePanel state={state} dispatch={dispatch} />}
     </div>
   )
 }
 
-function StartPanel({ state, dispatch }: ActionAreaProps) {
-  const windowText = describeWindow(state.timingMode)
+function HowItWorks() {
   return (
-    <div className="panel panel-start">
-      <p className="panel-meta">
-        <span>Match code <strong className="mono">{state.seed}</strong></span>
-        <span aria-hidden="true">·</span>
-        <span>{MODE_LABEL[state.timingMode]}{windowText ? `, ${windowText} per call` : ', untimed'}</span>
-      </p>
-      <button
-        type="button"
-        className="button button-primary button-wide"
-        data-autofocus
-        onClick={() => dispatch({ type: 'START', seed: state.seed, timingMode: state.timingMode })}
-      >
-        Start match
-      </button>
-    </div>
+    <ol className="steps" aria-label="How a round works">
+      <li><span className="step-number">1</span>Watch the attack run toward goal.</li>
+      <li><span className="step-number">2</span>The play freezes at the pass. Make your call.</li>
+      <li><span className="step-number">3</span>The VAR lines show who was right.</li>
+    </ol>
   )
 }
 
-function DecisionControls({ state, dispatch }: ActionAreaProps) {
+function DecisionControls({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameEvent> }) {
   // Buttons are present during the approach so the layout never jumps, but
   // they only accept input once the play is frozen ('decision').
   const enabled = state.phase === 'decision'
@@ -80,19 +70,33 @@ function DecisionControls({ state, dispatch }: ActionAreaProps) {
 
   return (
     <div className="decision" role="group" aria-label="Your call">
-      <button type="button" className="button button-decision" disabled={!enabled} onClick={() => decide('onside')}>
+      <button
+        type="button"
+        className="button button-decision"
+        disabled={!enabled}
+        aria-keyshortcuts="ArrowLeft O"
+        onClick={() => decide('onside')}
+      >
         <DecisionGlyph side="onside" />
         <span className="decision-text">
           <span className="decision-label">Onside</span>
           <span className="decision-hint">Level or behind the line</span>
         </span>
+        <kbd className="decision-key" aria-hidden="true">←</kbd>
       </button>
-      <button type="button" className="button button-decision" disabled={!enabled} onClick={() => decide('offside')}>
+      <button
+        type="button"
+        className="button button-decision"
+        disabled={!enabled}
+        aria-keyshortcuts="ArrowRight F"
+        onClick={() => decide('offside')}
+      >
         <DecisionGlyph side="offside" />
         <span className="decision-text">
           <span className="decision-label">Offside</span>
           <span className="decision-hint">Beyond the line</span>
         </span>
+        <kbd className="decision-key" aria-hidden="true">→</kbd>
       </button>
     </div>
   )
@@ -109,56 +113,58 @@ function DecisionGlyph({ side }: { side: 'onside' | 'offside' }) {
   )
 }
 
-/** PROVISIONAL (U2): plain verdict and next step. U5 adds the animated VAR reveal. */
-function ReviewPanel({ state, dispatch }: ActionAreaProps) {
-  const result = reviewedResult(state)
-  if (!result) return null
-  const last = state.roundIndex + 1 === TOTAL_ROUNDS
-  const verdict = result.analysis.correctDecision
-
+/** Shown while the lines are drawn (about 0.8 s), like a broadcast "VAR check" graphic. */
+function VarCheck() {
   return (
-    <div className="panel panel-review">
-      <div className="review-verdict">
-        <span className="review-word">{verdict === 'offside' ? 'Offside' : 'Onside'}</span>
-        <span className="review-detail">{describeVerdict(result.analysis.marginCm)}</span>
-      </div>
-      <div className="review-call" data-correct={result.correct}>
-        <span className="review-call-label">
-          {result.answer === 'timeout' ? 'Time expired' : `You called ${result.answer}`}
-        </span>
-        <span className="review-call-result">
-          {result.correct ? 'Correct' : 'Incorrect'} · +{result.points}
-        </span>
-      </div>
-      <button type="button" className="button button-primary" data-autofocus onClick={() => dispatch({ type: 'NEXT_ROUND' })}>
-        {last ? 'See results' : 'Next round'}
-      </button>
+    <div className="var-check" role="presentation">
+      <span className="var-check-pulse" aria-hidden="true" />
+      <span className="var-check-label">VAR check</span>
+      <span className="var-check-detail">Drawing the lines</span>
     </div>
   )
 }
 
-/** PROVISIONAL (U2): headline numbers only. U6 builds the full results screen. */
-function CompletePanel({ state, dispatch }: ActionAreaProps) {
-  const stats = computeStats(state.results)
+function ReviewPanel({ state, result, onNext }: { state: GameState; result: RoundResult; onNext: () => void }) {
+  const last = state.roundIndex + 1 === TOTAL_ROUNDS
+  const verdict = result.analysis.correctDecision
+  const receiverId = state.round?.scenario.attacker.id ?? 0
+  const outcome = result.answer === 'timeout' ? 'timeout' : result.correct ? 'correct' : 'incorrect'
+  const outcomeText = {
+    correct: `Correct · you called ${result.answer}`,
+    incorrect: `Incorrect · you called ${result.answer}`,
+    timeout: 'Time expired · counts as incorrect',
+  }[outcome]
+
   return (
-    <div className="panel panel-complete">
-      <div className="complete-summary">
-        <span className="complete-title">Full time</span>
-        <span className="complete-line">
-          {stats.correct} / {stats.total} correct · {stats.score} pts · Best streak {stats.bestStreak}
-        </span>
+    <div className="review" data-outcome={outcome}>
+      <div className="review-verdict">
+        <p className="review-outcome">
+          {outcome === 'correct' ? <CheckIcon /> : outcome === 'incorrect' ? <CrossIcon /> : <ClockIcon />}
+          {outcomeText}
+          {/* In narrow layouts the points move up here (see the container query in app.css). */}
+          <span className="review-outcome-points"> · +{result.points}</span>
+        </p>
+        <p className="review-call-line">
+          <span className="review-word" data-verdict={verdict}>{verdict === 'offside' ? 'Offside' : 'Onside'}</span>
+          <span className="review-distance">{describeGap(result.analysis.marginCm)}</span>
+        </p>
       </div>
-      <div className="complete-actions">
-        <button type="button" className="button button-secondary" onClick={() => dispatch({ type: 'RESTART' })}>
-          Replay seed
-        </button>
-        <button
-          type="button"
-          className="button button-primary"
-          data-autofocus
-          onClick={() => dispatch({ type: 'START', seed: createSeed(Math.random), timingMode: state.timingMode })}
-        >
-          New match
+
+      <div className="review-why">
+        <p className="review-explanation">{explainResult(result, receiverId)}</p>
+        <p className="review-note">{MEASUREMENT_NOTE}</p>
+      </div>
+
+      <div className="review-next">
+        <p className="review-points">
+          <span className="review-points-value">+{result.points}</span>
+          <span className="review-points-label">
+            {result.reactionMs === null ? 'points' : `points · ${formatSeconds(result.reactionMs)}`}
+          </span>
+        </p>
+        <button type="button" className="button button-primary" data-autofocus onClick={onNext} aria-keyshortcuts="N">
+          {last ? 'See results' : 'Next round'}
+          <ArrowRightIcon />
         </button>
       </div>
     </div>
