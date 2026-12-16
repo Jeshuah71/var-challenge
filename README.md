@@ -181,13 +181,22 @@ First-time Playwright setup: `npx playwright install chromium`.
 
 ## Deploying to GitHub Pages
 
-The build is a static site served from `/var-challenge/` (see `vite.config.ts`). `.github/workflows/deploy.yml` lints, tests, builds and runs the end-to-end suite on every push and pull request. **Deployment stays off until the repository owner turns it on:**
+The build is a static site served from `/var-challenge/` (see `vite.config.ts`).
+
+`.github/workflows/deploy.yml` runs lint, unit tests, the production build and the Playwright suite. It runs:
+- on every push to `main`
+- on every pull request
+- on manual runs (**Actions → CI and Pages → Run workflow**)
+
+Pushes to other branches without a pull request run nothing. Runs on the same pull request cancel each other. Runs on `main` queue, so a deployment is never cut off.
+
+**Deployment stays off until the repository owner turns it on:**
 
 1. Push the repository to GitHub as `var-challenge`.
 2. **Settings → Pages → Source:** GitHub Actions.
 3. **Settings → Secrets and variables → Actions → Variables:** add `DEPLOY_PAGES` = `true`.
 
-From then on, every push to `main` that passes the checks is published to `https://<owner>.github.io/var-challenge/`.
+From then on, a push to `main` (or a manual run on `main`) is published to `https://<owner>.github.io/var-challenge/`, but only after every check in that run has passed. Pull requests are never deployed. Until `DEPLOY_PAGES` is set, the deploy job is skipped and only the checks run.
 
 ## Project structure
 

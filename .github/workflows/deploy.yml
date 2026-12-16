@@ -1,6 +1,12 @@
-# Validate every push and pull request, and deploy main to GitHub Pages.
+# Checks: lint, unit tests, production build and Playwright. They run on
+#   - every push to main,
+#   - every pull request (any target branch),
+#   - manual runs (Actions → CI and Pages → Run workflow).
+# Pushes to other branches without a pull request do not run anything.
 #
-# Deployment is OFF until the repository owner opts in. To enable it:
+# Deployment to GitHub Pages happens only for a push to main or a manual run
+# on main, only after every check passes, and only once the owner opts in.
+# It is OFF by default. To enable it:
 #   1. Settings → Pages → Build and deployment → Source: "GitHub Actions".
 #   2. Settings → Secrets and variables → Actions → Variables:
 #      add DEPLOY_PAGES with the value true.
@@ -16,9 +22,11 @@ on:
 permissions:
   contents: read
 
+# A newer commit cancels an older run on the same pull request. Runs on main
+# are queued instead, so a Pages deployment is never cancelled midway.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
