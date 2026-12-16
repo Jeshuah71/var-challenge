@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { analyzeScenario } from '../src/game/analysis'
 import { TOTAL_ROUNDS } from '../src/game/contracts'
 import { generateRound } from '../src/game/generator'
-import { fitView, fullPitchRect } from '../src/ui/canvas/framing'
+import { fitView, framePlay, orientationFor } from '../src/ui/canvas/framing'
 import { describeGap, explainResult } from '../src/ui/selectors'
 import { correctAnswer, countCanvasPixels, decisionButton, expectPhase, flip, openMatch, playRound, start } from './helpers'
 
@@ -28,22 +28,34 @@ test.describe('match flow', () => {
     await expect(page.locator('.results-eyebrow')).toContainText(`Seed ${seed}`)
   })
 
-  test('touch play on a phone: large targets, no horizontal scroll, controls above the fold', async ({ page, isMobile }) => {
+  test('a full ten-round match by touch on a phone: large targets, controls above the fold, no horizontal scroll', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Touch-specific')
     const seed = 'E2ETAP'
+    const viewportHeight = page.viewportSize()?.height
+    if (viewportHeight === undefined) throw new Error('no viewport')
+    const bottomOf = async (locator: ReturnType<typeof page.locator>) => {
+      const box = await locator.boundingBox()
+      if (!box) throw new Error('element is not rendered')
+      return { height: box.height, bottom: box.y + box.height }
+    }
     await openMatch(page, seed)
     await start(page)
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < TOTAL_ROUNDS; i++) {
       await expectPhase(page, 'decision')
-      const box = await decisionButton(page, 'onside').boundingBox()
-      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
-      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844)
+      const button = await bottomOf(decisionButton(page, 'onside'))
+      expect(button.height).toBeGreaterThanOrEqual(44)
+      expect(button.bottom).toBeLessThanOrEqual(viewportHeight)
       await playRound(page, i === 1 ? flip(correctAnswer(seed, i)) : correctAnswer(seed, i), 'tap')
       await expect(page.locator('.review')).toHaveAttribute('data-outcome', i === 1 ? 'incorrect' : 'correct')
-      const next = page.getByRole('button', { name: /next round/i })
-      const nextBox = await next.boundingBox()
-      expect((nextBox?.y ?? 0) + (nextBox?.height ?? 0)).toBeLessThanOrEqual(844)
+      const next = page.getByRole('button', { name: /next round|see results/i })
+      expect((await bottomOf(next)).bottom).toBeLessThanOrEqual(viewportHeight)
       await next.tap()
+    }
+    await expectPhase(page, 'complete')
+    await expect(page.getByRole('heading', { name: 'International referee' })).toBeVisible()
+    await expect(page.locator('.results-tier-score')).toHaveText(['2/3', '3/3', '2/2', '2/2'])
+    for (const name of ['Play again', 'Challenge a friend', 'Share results', 'Download card', 'New match']) {
+      expect((await bottomOf(page.getByRole('button', { name }))).height).toBeGreaterThanOrEqual(44)
     }
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(scrollWidth).toBeLessThanOrEqual(390)
@@ -60,8 +72,7 @@ test.describe('match flow', () => {
     await expect(page.locator('.sb-round .sb-value')).toHaveText('02')
   })
 
-  test('Play again replays the seed; New match returns to the start screen', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'One full match per project is enough')
+  test('Play again replays the seed; New match returns to the start screen', async ({ page }) => {
     const seed = 'E2EAGN'
     await openMatch(page, seed, 'practice')
     await start(page)
@@ -167,44 +178,45 @@ test.describe('the VAR reveal', () => {
 })
 
 test.describe('pitch rendering', () => {
-  test('the pitch is drawn sharp, with white markings on green turf', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'Probes use the landscape full-pitch frame')
+  test('the pitch is drawn sharp, with white markings on green turf', async ({ page }) => {
     await openMatch(page, 'E2EPCH')
     await start(page)
     await expectPhase(page, 'decision')
     const probe = await page.locator('canvas').evaluate(canvas => {
-      if (!(canvas instanceof HTMLCanvasElement)) return null
+      if (!(canvas instanceof HTMLCanvasElement)) throw new Error('the pitch is not a canvas')
       return { cssW: canvas.clientWidth, cssH: canvas.clientHeight, w: canvas.width, h: canvas.height, dpr: devicePixelRatio }
     })
-    if (!probe) throw new Error('no canvas')
     // High-DPI: the backing store matches CSS size × devicePixelRatio.
     expect(probe.w).toBe(Math.round(probe.cssW * probe.dpr))
     expect(probe.h).toBe(Math.round(probe.cssH * probe.dpr))
 
-    const view = fitView(fullPitchRect(), probe.cssW, probe.cssH)
+    // The same camera the app uses: full pitch on desktop, the attacking half on a phone.
+    const orientation = orientationFor(probe.cssW, probe.cssH)
+    expect(orientation).toBe(probe.cssW < 640 ? 'portrait' : 'landscape')
+    const view = fitView(framePlay(generateRound('E2EPCH', 0), orientation), probe.cssW, probe.cssH)
     const toDevice = (worldX: number, worldY: number) => [
       Math.round((worldX * view.scale + view.tx) * probe.dpr),
       Math.round((worldY * view.scale + view.ty) * probe.dpr),
     ]
-    const pixels = await page.locator('canvas').evaluate((canvas, points) => {
-      if (!(canvas instanceof HTMLCanvasElement)) return []
+    const sample = (points: number[][], window: number) => page.locator('canvas').evaluate((canvas, [pts, size]) => {
+      if (!(canvas instanceof HTMLCanvasElement)) throw new Error('the pitch is not a canvas')
       const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('no 2d context')
       // Thin lines are anti-aliased across ~2 device pixels, so take the
-      // brightest pixel in a 5 × 5 window around each probe point.
-      return points.map(([x, y]) => {
-        const data = ctx?.getImageData(x - 2, y - 2, 5, 5).data ?? new Uint8ClampedArray(4)
-        let best = [0, 0, 0]
+      // brightest pixel in a small window around each probe point.
+      const half = Math.floor(size / 2)
+      return pts.map(([x, y]) => {
+        const data = ctx.getImageData(x - half, y - half, size, size).data
+        let best = [data[0], data[1], data[2]]
         for (let i = 0; i < data.length; i += 4) {
           if (data[i] + data[i + 1] + data[i + 2] > best[0] + best[1] + best[2]) best = [data[i], data[i + 1], data[i + 2]]
         }
         return best
       })
-    }, [toDevice(525, 340), toDevice(525, 30)])
-    const [centerSpot, halfway] = pixels
-    const turf = await page.locator('canvas').evaluate((canvas, [x, y]) => {
-      if (!(canvas instanceof HTMLCanvasElement)) return [0, 0, 0]
-      return Array.from(canvas.getContext('2d')?.getImageData(x, y, 1, 1).data ?? [])
-    }, toDevice(60, 600))
+    }, [points, window] as const)
+    const [centerSpot, halfway] = await sample([toDevice(525, 340), toDevice(525, 30)], 5)
+    // Turf below the lowest player lane and away from any marking.
+    const [turf] = await sample([toDevice(700, 650)], 1)
     for (const marking of [centerSpot, halfway]) expect(Math.min(marking[0], marking[1], marking[2])).toBeGreaterThan(200)
     expect(turf[1]).toBeGreaterThan(turf[0] + 40)
     expect(turf[1]).toBeGreaterThan(turf[2] + 40)
@@ -212,8 +224,7 @@ test.describe('pitch rendering', () => {
 })
 
 test.describe('sharing', () => {
-  test('challenge link, share text and the downloadable card', async ({ page, context, isMobile }) => {
-    test.skip(isMobile, 'One full match per project is enough')
+  test('challenge link, share text and the downloadable card', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     // Force the clipboard path: a native share sheet cannot be driven by a test.
     await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }))
