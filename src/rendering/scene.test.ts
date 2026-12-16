@@ -3,6 +3,7 @@ import { analyzeScenario } from '../game/analysis'
 import type { GamePhase } from '../game/contracts'
 import { generateRound } from '../game/generator'
 import { fitView, framePlay, layoutReview } from '../ui/canvas/framing'
+import { layoutPrecision, precisionInput } from '../ui/canvas/precision'
 import { approachPose, revealStages } from '../ui/canvas/timeline'
 import { metersToPixelsX, metersToPixelsY } from '../utils/coordinates'
 import { colorsUsed, createRecordingContext } from './recordingContext'
@@ -69,6 +70,30 @@ describe('drawScene: nothing reveals the verdict before review', () => {
     const texts = commands.filter(c => c.op === 'fillText').map(c => String(c.args[0]))
     expect(texts).toContain('42 cm')
     expect(texts.some(t => t.toLowerCase().includes('center to center'))).toBe(true)
+  })
+})
+
+describe('drawScene: the precision strip (C7-01)', () => {
+  const precision = layoutPrecision(precisionInput(round), 900, 600)
+
+  it('draws the strip before the call without VAR colors, distances or verdict words', () => {
+    const { ctx, commands } = createRecordingContext()
+    drawScene(ctx, input('decision', { precision }))
+    expect(colorsUsed(commands).filter(color => VAR_COLORS.includes(color))).toEqual([])
+    const texts = commands.filter(c => c.op === 'fillText').map(c => String(c.args[0]))
+    expect(texts).toContain('PRECISION VIEW')
+    expect(texts).toContain(`#${round.scenario.attacker.id}`)
+    // The only measurement text is the grid's own scale.
+    expect(texts.filter(t => /\d\s*(cm|m)\b/i.test(t))).toEqual(['GRID 10 CM'])
+    expect(texts.some(t => /offside|onside|level|correct/i.test(t))).toBe(false)
+  })
+
+  it('shows only a placeholder while the play is still running', () => {
+    const { ctx, commands } = createRecordingContext()
+    drawScene(ctx, input('approach', { precision, pose: approachPose(round, 0.4) }))
+    const texts = commands.filter(c => c.op === 'fillText').map(c => String(c.args[0]))
+    expect(texts).toContain('Opens when the play freezes')
+    expect(texts).not.toContain('DEFENSE')
   })
 })
 

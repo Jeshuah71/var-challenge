@@ -15,6 +15,7 @@
 import type { GamePhase, RoundAnalysis, RoundSetup } from '../game/contracts'
 import type { Ball, Player, Position } from '../types/game'
 import { projectToBand, type ReviewBand, type ReviewLayout, type ViewTransform } from '../ui/canvas/framing'
+import type { PrecisionItem, PrecisionLayout } from '../ui/canvas/precision'
 import { poseAtPass, type RevealStages, type ScenePose } from '../ui/canvas/timeline'
 import { CANVAS_HEIGHT, CANVAS_WIDTH, metersToPixelsX, metersToPixelsY } from '../utils/coordinates'
 import { drawBall } from './drawBall'
@@ -55,6 +56,8 @@ export interface SceneInput {
   ballScale?: number
   /** Present only in 'review'. */
   review?: SceneReview
+  /** The precision strip for hard/expert rounds (ui/canvas/precision.ts). Positions only. */
+  precision?: PrecisionLayout | null
 }
 
 /** Grass outside the touchlines: one step darker than the pitch stripes. */
@@ -112,7 +115,15 @@ export function drawScene(ctx: CanvasRenderingContext2D, input: SceneInput): voi
   // The ball goes last: it can be the offside reference, so it must stay fully visible.
   scaledAbout(ctx, pose.ball.position, ballScale, () => drawBall(ctx, pose.ball))
 
-  // 4. The magnified review is drawn in screen space on top, crossfaded in.
+  // 4. The precision strip, in screen space at the bottom of the canvas. It
+  //    shows positions on a shared scale and nothing else: no lines, no
+  //    distances and no verdict, so it is safe before the call.
+  if (input.precision) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    drawPrecisionStrip(ctx, input.precision, width, phase === 'approach')
+  }
+
+  // 5. The magnified review is drawn in screen space on top, crossfaded in.
   if (phase === 'review' && review?.layout && review.magnify > 0) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.globalAlpha = review.magnify
@@ -354,6 +365,130 @@ function bandTitle(layout: ReviewLayout, band: ReviewBand, receiver: Position, a
   if (analysis.reference === 'ball' && inBand(analysis.referencePosition)) names.push('Ball')
   if (analysis.reference === 'halfway-line' && layout.bands.indexOf(band) === 0) names.push('Halfway line')
   return names.join(' + ') || 'Detail'
+}
+
+// ---------------------------------------------------------------------------
+// Precision strip (C7-01)
+// ---------------------------------------------------------------------------
+
+const STRIP_FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
+/** Same palette as drawPlayer's PLAYER_COLORS. No VAR line color appears here. */
+const STRIP_COLORS = { receiver: '#2563EB', defender: '#DC2626', goalkeeper: '#FACC15', ball: '#FFFFFF', halfway: '#FFFFFF' } as const
+
+/**
+ * Draws the precision strip from its layout: three lanes that share one
+ * horizontal scale. Each marker has a center tick that spans its whole lane.
+ * The lanes touch, so the receiver's tick meets every defender's and the
+ * ball's tick edge to edge, and a 1 cm offset shows as a visible step.
+ */
+function drawPrecisionStrip(ctx: CanvasRenderingContext2D, layout: PrecisionLayout, width: number, waiting: boolean): void {
+  const { top, height, lanes, plotLeft, plotRight } = layout
+  const narrow = width < 640
+  ctx.save()
+  ctx.fillStyle = 'rgba(10, 22, 51, 0.95)'
+  ctx.fillRect(0, top, width, height)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.14)'
+  ctx.fillRect(0, top, width, 1)
+
+  ctx.font = `800 10px ${STRIP_FONT}`
+  ctx.textBaseline = 'middle'
+  ctx.textAlign = 'left'
+  ctx.fillStyle = '#A9B4CF'
+  ctx.fillText('PRECISION VIEW', 10, top + 11)
+  ctx.textAlign = 'right'
+  ctx.fillText(`GRID 10 CM`, width - 10, top + 11)
+
+  if (waiting) {
+    ctx.textAlign = 'center'
+    ctx.font = `600 12px ${STRIP_FONT}`
+    ctx.fillText('Opens when the play freezes', width / 2, top + height / 2 + 6)
+    ctx.restore()
+    return
+  }
+
+  // Lane backgrounds: the receiver's lane is a touch lighter, as the subject.
+  const laneFill = { defenders: 0.04, receiver: 0.09, reference: 0.04 } as const
+  for (const lane of ['defenders', 'receiver', 'reference'] as const) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${laneFill[lane]})`
+    ctx.fillRect(plotLeft, lanes[lane].top, plotRight - plotLeft, lanes[lane].height)
+  }
+
+  // Neutral grid at absolute 10 cm positions.
+  const gridTop = lanes.defenders.top
+  const gridBottom = lanes.reference.top + lanes.reference.height
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)'
+  ctx.lineWidth = 1
+  for (const x of layout.gridX) {
+    ctx.beginPath()
+    ctx.moveTo(x, gridTop)
+    ctx.lineTo(x, gridBottom)
+    ctx.stroke()
+  }
+
+  // Lane names in the gutter.
+  ctx.font = `700 10px ${STRIP_FONT}`
+  ctx.textAlign = 'left'
+  ctx.fillStyle = '#A9B4CF'
+  const names = narrow ? { defenders: 'DEF', receiver: 'REC', reference: 'BALL' } : { defenders: 'DEFENSE', receiver: 'RECEIVER', reference: 'BALL' }
+  for (const lane of ['defenders', 'receiver', 'reference'] as const) {
+    ctx.fillText(names[lane], 8, lanes[lane].top + lanes[lane].height / 2)
+  }
+
+  const onScreen = layout.items.filter(item => item.screenX !== null)
+  for (const item of onScreen) drawStripItem(ctx, layout, item)
+
+  // Neutral edge indicators: which items lie beyond the window, by name only.
+  for (const lane of ['defenders', 'receiver', 'reference'] as const) {
+    for (const side of ['left', 'right'] as const) {
+      const labels = layout.items.filter(i => i.lane === lane && i.side === side).map(i => i.label)
+      if (labels.length === 0) continue
+      const text = side === 'left' ? `◂ ${labels.join(' ')}` : `${labels.join(' ')} ▸`
+      ctx.font = `700 10px ${STRIP_FONT}`
+      const w = ctx.measureText(text).width + 10
+      const x = side === 'left' ? plotLeft + 2 : plotRight - w - 2
+      const y = lanes[lane].top + (lane === 'defenders' ? 6 : 4)
+      ctx.fillStyle = 'rgba(169, 180, 207, 0.22)'
+      ctx.fillRect(x, y, w, 16)
+      ctx.fillStyle = '#D6DCEA'
+      ctx.textAlign = 'left'
+      ctx.fillText(text, x + 5, y + 8.5)
+    }
+  }
+  ctx.restore()
+}
+
+function drawStripItem(ctx: CanvasRenderingContext2D, layout: PrecisionLayout, item: PrecisionItem): void {
+  const x = item.screenX
+  if (x === null) return
+  const lane = layout.lanes[item.lane]
+  const rowHeight = item.lane === 'defenders' ? lane.height / 2 : lane.height
+  const cy = lane.top + rowHeight * item.row + rowHeight / 2
+
+  if (item.kind !== 'halfway') {
+    ctx.beginPath()
+    ctx.arc(x, cy, item.kind === 'ball' ? 5.5 : 7, 0, Math.PI * 2)
+    ctx.fillStyle = STRIP_COLORS[item.kind]
+    ctx.fill()
+    ctx.lineWidth = 1.5
+    ctx.strokeStyle = item.kind === 'ball' ? '#111827' : '#FFFFFF'
+    ctx.stroke()
+  }
+
+  // The center tick spans the whole lane, so it meets the ticks in the
+  // neighboring lanes edge to edge. A dark halo keeps it visible on any fill.
+  for (const [color, w] of [['rgba(10, 22, 51, 0.85)', 3.5], [item.kind === 'halfway' ? '#FFFFFF' : '#F8FAFC', 1.5]] as const) {
+    ctx.strokeStyle = color
+    ctx.lineWidth = w
+    ctx.beginPath()
+    ctx.moveTo(x, lane.top)
+    ctx.lineTo(x, lane.top + lane.height)
+    ctx.stroke()
+  }
+
+  ctx.font = `700 10px ${STRIP_FONT}`
+  ctx.textAlign = 'left'
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillText(item.label, x + (item.kind === 'halfway' ? 5 : 10), cy + (item.kind === 'halfway' ? 0 : 0.5))
 }
 
 // ---------------------------------------------------------------------------

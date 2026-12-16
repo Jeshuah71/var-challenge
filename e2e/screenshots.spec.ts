@@ -100,3 +100,30 @@ for (const { width, height, dpr } of SIZES) {
     await context.close()
   })
 }
+
+/**
+ * C7-01 evidence: TEST735 in practice mode, rounds 9 (offside by 1 cm) and
+ * 10 (exactly level), at the decision, before any answer.
+ */
+for (const { width, height, dpr } of SIZES) {
+  test(`precision strip at ${width}×${height}`, async ({ browser }) => {
+    test.setTimeout(120_000)
+    mkdirSync(OUT, { recursive: true })
+    const mobile = width < 640
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile })
+    const page = await context.newPage()
+    await openMatch(page, 'TEST735', 'practice')
+    await start(page)
+    for (let i = 0; i < TOTAL_ROUNDS; i++) {
+      await expectPhase(page, 'decision')
+      if (i === 8 || i === 9) {
+        await page.waitForTimeout(200)
+        await page.screenshot({ path: join(OUT, `${width}x${height}-precision-round${i + 1}.png`) })
+        if (i === 9) break
+      }
+      await decisionButton(page, correctAnswer('TEST735', i)).click()
+      await page.getByRole('button', { name: /next round/i }).click()
+    }
+    await context.close()
+  })
+}

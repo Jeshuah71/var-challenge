@@ -3,6 +3,7 @@ import type { GamePhase, RoundResult, RoundSetup } from '../../game/contracts'
 import { drawScene, type SceneReview } from '../../rendering/scene'
 import { fitView, frameIdle, framePlay, layoutReview, orientationFor } from '../canvas/framing'
 import { ballScale, minimumSeparationWorld, playerMarkerScale } from '../canvas/markers'
+import { layoutPrecision, precisionBandHeight, precisionInput, usesPrecision } from '../canvas/precision'
 import {
   MAGNIFY_FADE_MS,
   REVEAL,
@@ -48,11 +49,22 @@ export function GameCanvas(props: GameCanvasProps) {
   const { width, height } = useElementSize(boxRef)
   const dpr = useDevicePixelRatio()
 
+  // Hard and expert rounds reserve a band at the bottom for the precision
+  // strip. The pitch is fitted into the space above it, so the strip never
+  // covers a player. Whether a round has the strip depends on its tier only.
+  const precisionOn = round !== null && usesPrecision(round) && (phase === 'approach' || phase === 'decision' || phase === 'review')
+  const band = precisionOn && width > 0 ? precisionBandHeight(width) : 0
+
   const orientation = orientationFor(width, height)
   const view = useMemo(() => {
     const frame = round ? framePlay(round, orientation) : frameIdle(orientation)
-    return fitView(frame, width, height)
-  }, [round, orientation, width, height])
+    return fitView(frame, width, height - band)
+  }, [round, orientation, width, height, band])
+
+  const precision = useMemo(
+    () => (precisionOn && round && width > 0 ? layoutPrecision(precisionInput(round), width, height) : null),
+    [precisionOn, round, width, height],
+  )
 
   const sizes = useMemo(() => {
     if (!round) return { player: 1, ball: 1 }
@@ -115,7 +127,7 @@ export function GameCanvas(props: GameCanvasProps) {
 
       if (ctx && width > 0 && height > 0) {
         drawScene(ctx, {
-          width, height, dpr, view, phase, round, pose, review,
+          width, height, dpr, view, phase, round, pose, review, precision,
           playerScale: sizes.player, ballScale: sizes.ball,
         })
       }
@@ -138,7 +150,7 @@ export function GameCanvas(props: GameCanvasProps) {
     // then keep animating only while something is in motion.
     if (render(performance.now())) frame = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(frame)
-  }, [phase, round, roundKey, result, width, height, dpr, view, sizes, layout, magnified, magnifyChangedAt, reducedMotion, onApproachComplete])
+  }, [phase, round, roundKey, result, width, height, dpr, view, sizes, layout, precision, magnified, magnifyChangedAt, reducedMotion, onApproachComplete])
 
   return (
     <div ref={boxRef} className="pitch-box" data-orientation={orientation}>

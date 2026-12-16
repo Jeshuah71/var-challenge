@@ -15,6 +15,7 @@ import { useKeyboardControls } from './hooks/useKeyboardControls'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { useReviewSequence } from './hooks/useReviewSequence'
 import { announcePhase, currentStreak, reviewedResult } from './selectors'
+import { usesPrecision } from './canvas/precision'
 import { buildShareUrl } from './share'
 
 /** Text alternative for the canvas, by phase. */
@@ -26,8 +27,12 @@ function describePitch(state: GameState, magnified: boolean): string {
       return 'Soccer pitch, viewed from above. Attack goes from left to right.'
     case 'approach':
       return 'Play in progress. The attack runs from left to right.'
-    case 'decision':
-      return `Play frozen at the moment of the pass to number ${receiver}, who is ringed. Attack goes from left to right.`
+    case 'decision': {
+      const precision = state.round && usesPrecision(state.round)
+        ? ' A precision strip under the pitch shows the receiver, every defender, the ball and the halfway line on one shared scale of at least 3 pixels per centimeter.'
+        : ''
+      return `Play frozen at the moment of the pass to number ${receiver}, who is ringed. Attack goes from left to right.${precision}`
+    }
     case 'review':
       return magnified
         ? `Magnified VAR view. Crosshairs mark the measured centers of number ${receiver} and the player or ball that sets the line.`
