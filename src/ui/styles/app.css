@@ -1032,6 +1032,52 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+.results-tiers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.results-tier {
+  display: grid;
+  gap: 4px;
+}
+
+.results-tier dt {
+  font-size: var(--font-size-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-board-muted);
+}
+
+.results-tier dd {
+  display: grid;
+  gap: 6px;
+}
+
+.results-tier-score {
+  font-size: var(--font-size-m);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A thin fill bar: the share of correct calls in this tier. The number above carries the meaning. */
+.results-tier-bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-board-rule);
+}
+
+.results-tier-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-ink-inverse);
+  transform-origin: left center;
+}
+
 .results-rounds {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));

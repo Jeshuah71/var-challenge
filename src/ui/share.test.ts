@@ -5,7 +5,7 @@ import { createInitialState, gameReducer } from '../game/machine'
 import { computeStats } from '../game/stats'
 import { normalizeSeed, parseTimingMode } from '../game/seed'
 import { buildShareText, buildShareUrl } from './share'
-import { explainResult, refereeRank } from './selectors'
+import { difficultyBreakdown, explainResult, refereeRank } from './selectors'
 
 /** Plays a full game through the real reducer. `answer(i)` returns a decision or null for a timeout. */
 function playGame(seed: string, mode: 'standard' | 'relaxed' | 'practice', answer: (i: number, correct: 'onside' | 'offside') => 'onside' | 'offside' | null): GameState {
@@ -80,5 +80,28 @@ describe('explainResult', () => {
         else if (result.analysis.reference !== 'halfway-line') expect(text).toContain(result.analysis.marginCm > 0 ? 'beyond' : 'behind')
       }
     }
+  })
+})
+
+/** C7-02 regression: the per-tier breakdown is the engine's byDifficulty, in play order. */
+describe('difficultyBreakdown', () => {
+  it('matches computeStats for a mixed match', () => {
+    // Wrong on round 2 (easy), timeout on round 5 (medium), wrong on round 9 (expert).
+    const state = playGame('TIERS1', 'standard', (i, correct) =>
+      i === 4 ? null : i === 1 || i === 8 ? (correct === 'onside' ? 'offside' : 'onside') : correct)
+    const rows = difficultyBreakdown(computeStats(state.results))
+    expect(rows.map(r => [r.label, r.correct, r.total])).toEqual([
+      ['Easy', 2, 3], ['Medium', 2, 3], ['Hard', 2, 2], ['Expert', 1, 2],
+    ])
+  })
+
+  it('shows every tier full for a perfect match', () => {
+    const rows = difficultyBreakdown(computeStats(playGame('TIERS2', 'practice', (_, correct) => correct).results))
+    expect(rows.map(r => [r.correct, r.total])).toEqual([[3, 3], [3, 3], [2, 2], [2, 2]])
+  })
+
+  it('shows zero correct in every tier when every round times out', () => {
+    const rows = difficultyBreakdown(computeStats(playGame('TIERS3', 'standard', () => null).results))
+    expect(rows.map(r => [r.correct, r.total])).toEqual([[0, 3], [0, 3], [0, 2], [0, 2]])
   })
 })

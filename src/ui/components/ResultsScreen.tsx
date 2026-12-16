@@ -4,6 +4,7 @@ import { computeStats } from '../../game/stats'
 import { downloadResultsCard } from '../resultsCard'
 import {
   DIFFICULTY_LABEL,
+  difficultyBreakdown,
   MODE_LABEL,
   describeVerdict,
   formatMargin,
@@ -90,6 +91,20 @@ export function ResultsScreen({ state, onPlayAgain, onNewMatch }: ResultsScreenP
             <div key={label} className="results-fact">
               <dt>{label}</dt>
               <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <dl className="results-tiers" aria-label="Correct calls by difficulty">
+          {difficultyBreakdown(stats).map(({ tier, label, correct, total }) => (
+            <div key={tier} className="results-tier" data-tier={tier}>
+              <dt>{label}</dt>
+              <dd>
+                <span className="results-tier-score">{correct}/{total}</span>
+                <span className="results-tier-bar" aria-hidden="true">
+                  <span style={{ transform: `scaleX(${total === 0 ? 0 : correct / total})` }} />
+                </span>
+              </dd>
             </div>
           ))}
         </dl>

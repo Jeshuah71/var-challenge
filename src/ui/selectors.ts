@@ -151,6 +151,18 @@ export function refereeRank(stats: GameStats): { title: string; blurb: string } 
   return { title: 'Trainee referee', blurb: 'Every VAR starts somewhere. Try practice mode.' }
 }
 
+/** Tiers in the order the match plays them. */
+export const DIFFICULTY_ORDER: readonly DifficultyTier[] = ['easy', 'medium', 'hard', 'expert']
+
+/**
+ * The per-tier record for the results screen, read straight from
+ * computeStats().byDifficulty. Nothing is recounted here: the UI only orders
+ * and labels the engine's numbers.
+ */
+export function difficultyBreakdown(stats: GameStats): Array<{ tier: DifficultyTier; label: string; correct: number; total: number }> {
+  return DIFFICULTY_ORDER.map(tier => ({ tier, label: DIFFICULTY_LABEL[tier], ...stats.byDifficulty[tier] }))
+}
+
 /** Seconds with one decimal for the clock, e.g. 2400 → "2.4". */
 export function formatClock(ms: number): string {
   return (Math.max(0, ms) / 1000).toFixed(1)

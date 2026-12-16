@@ -260,6 +260,9 @@ describe('a full ten-round match', () => {
     expect(document.querySelector('.results-eyebrow')?.textContent).toContain(`Standard 3 s · Seed ${SEED}`)
     const marks = [...document.querySelectorAll('.results-round-mark')].map(m => m.textContent)
     expect(marks).toEqual(['✓', '✕', '✓', '✓', '–', '✓', '✓', '✓', '✓', '✓'])
+    // C7-02: per-tier breakdown on the results screen (round 2 easy wrong, round 5 medium timeout).
+    const tiers = [...document.querySelectorAll('.results-tier')].map(t => `${t.querySelector('dt')?.textContent} ${t.querySelector('.results-tier-score')?.textContent}`)
+    expect(tiers).toEqual(['Easy 2/3', 'Medium 2/3', 'Hard 2/2', 'Expert 2/2'])
     const score = Number(document.querySelector('.results-score-value')?.textContent)
     expect(score).toBe(Number(document.querySelector('.sb-score .sb-value')?.textContent))
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'International referee' }))
@@ -273,6 +276,7 @@ describe('a full ten-round match', () => {
       [...document.querySelectorAll('.results-fact')].map(f => [f.querySelector('dt')?.textContent, f.querySelector('dd')?.textContent]),
     )
     expect(facts).toMatchObject({ Correct: '0 / 10', Accuracy: '0%', 'Avg reaction': '—', 'Closest correct call': '—', Timeouts: '10' })
+    expect([...document.querySelectorAll('.results-tier-score')].map(t => t.textContent)).toEqual(['0/3', '0/3', '0/2', '0/2'])
     expect(document.querySelector('.results-score-value')?.textContent).toBe('0')
   })
 
@@ -280,6 +284,7 @@ describe('a full ten-round match', () => {
     renderApp()
     start()
     playMatch(() => 'correct')
+    expect([...document.querySelectorAll('.results-tier-score')].map(t => t.textContent)).toEqual(['3/3', '3/3', '2/2', '2/2'])
     fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
     expect(phase()).toBe('approach')
     expect(document.querySelector('.sb-round .sb-value')?.textContent).toBe('01')
