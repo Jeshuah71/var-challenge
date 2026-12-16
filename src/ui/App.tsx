@@ -1,5 +1,6 @@
 import { DECISION_WINDOW_MS, type GameState } from '../game/contracts'
 import { ActionArea } from './components/ActionArea'
+import { GameCanvas } from './components/GameCanvas'
 import { Header } from './components/Header'
 import { PitchCaption } from './components/PitchCaption'
 import { Scoreboard } from './components/Scoreboard'
@@ -49,8 +50,7 @@ export default function App() {
         <section className="pitch" aria-label="Pitch">
           <PitchCaption />
           <div className="pitch-frame">
-            {/* The canvas arrives in U2. The box already reserves the pitch's space and aspect ratio. */}
-            <div className="pitch-box" role="img" aria-label={describePitch(state)} />
+            <GameCanvas phase={state.phase} round={state.round} label={describePitch(state)} />
             {state.phase === 'ready' && (
               <div className="pitch-intro">
                 <p className="pitch-intro-eyebrow">10 rounds{windowText ? ` · ${windowText} per call` : ''}</p>

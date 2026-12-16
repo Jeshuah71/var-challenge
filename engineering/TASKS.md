@@ -40,7 +40,8 @@ Track A merged before Track B started, so Track B integrates directly with the r
 `gameReducer`, `getRemainingMs`, `computeStats`). No fixture or mock reducer exists. Human visual approval is required after U2.
 
 - [x] U1 App shell, design tokens (CSS custom properties), typography, scoreboard header, responsive layout
-- [ ] U2 `GameCanvas` + `rendering/scene.ts` + `ui/canvas/framing.ts`: DPR scaling, view transform, adaptive portrait framing (P4) with unit tests
+- [x] U2 `GameCanvas` + `rendering/scene.ts` + `ui/canvas/framing.ts`: DPR scaling, view transform, adaptive portrait framing (P4) with unit tests
+      ⏸ Awaiting human visual approval before U3.
 - [ ] U3 Approach animation (rAF, easing, freeze at the pass), `prefers-reduced-motion` support. Every scheduled callback carries `state.roundKey`
 - [ ] U4 Decision controls: large ONSIDE/OFFSIDE buttons, keyboard (←/→ or O/F), countdown bar (hidden in practice), timing-mode selector on the start screen
 - [ ] U5 VAR reveal: animate the lines in, verdict banner, distance from `marginCm` ("Offside by 42 cm" / "Level — onside"), explanation from `RoundAnalysis`
