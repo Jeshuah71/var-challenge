@@ -92,7 +92,7 @@ export function explainResult(result: RoundResult, receiverId: number): string {
   if (reference === 'halfway-line') {
     if (level) return `${who} was exactly on the halfway line. Level counts as onside.`
     return offside
-      ? `The defenders and the ball were in ${who}'s own half, so the line sat at halfway. ${who} was ${distance} past it.`
+      ? `The second-last defender and the ball were both in ${who}'s own half, so the offside line was the halfway line. ${who} was ${distance} past it.`
       : `${who} was ${distance} inside their own half, where nobody can be offside.`
   }
 

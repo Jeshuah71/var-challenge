@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TOTAL_ROUNDS, type GameState } from '../game/contracts'
 import { analyzeScenario } from '../game/analysis'
+import { generateRound } from '../game/generator'
 import { createInitialState, gameReducer } from '../game/machine'
 import { computeStats } from '../game/stats'
 import { normalizeSeed, parseTimingMode } from '../game/seed'
@@ -75,7 +76,7 @@ describe('explainResult', () => {
       const state = playGame(seed, 'standard', (_, correct) => correct)
       for (const result of state.results) {
         const text = explainResult(result, 9)
-        expect(text.startsWith('#9') || text.startsWith('The defenders')).toBe(true)
+        expect(text.startsWith('#9') || text.startsWith('The second-last defender and the ball')).toBe(true)
         if (result.analysis.marginCm === 0) expect(text).toContain('Level counts as onside')
         else if (result.analysis.reference !== 'halfway-line') expect(text).toContain(result.analysis.marginCm > 0 ? 'beyond' : 'behind')
       }
@@ -103,5 +104,46 @@ describe('difficultyBreakdown', () => {
   it('shows zero correct in every tier when every round times out', () => {
     const rows = difficultyBreakdown(computeStats(playGame('TIERS3', 'standard', () => null).results))
     expect(rows.map(r => [r.correct, r.total])).toEqual([[0, 3], [0, 3], [0, 2], [0, 2]])
+  })
+})
+
+/**
+ * C7-04 regression: halfway-line explanations. When the halfway line sets
+ * the offside line, only the second-last defender and the ball are known to
+ * be in the receiver's own half (the goalkeeper never is), and an onside
+ * receiver is in their own half.
+ */
+describe('explainResult for the halfway line', () => {
+  function halfwayResult(sign: -1 | 0 | 1) {
+    for (let s = 0; s < 4000; s++) for (let i = 6; i < 10; i++) {
+      const round = generateRound(`HALF${s}`, i)
+      const analysis = analyzeScenario(round.scenario)
+      if (analysis.reference === 'halfway-line' && Math.sign(analysis.marginCm) === sign) {
+        return { roundIndex: i, difficulty: round.difficulty, answer: analysis.correctDecision, correct: true, reactionMs: 0, points: 0, analysis }
+      }
+    }
+    throw new Error(`no halfway round with sign ${sign}`)
+  }
+
+  it('offside: names the second-last defender and the ball, never "the defenders"', () => {
+    const text = explainResult(halfwayResult(1), 9)
+    expect(text).toContain("The second-last defender and the ball were both in #9's own half")
+    expect(text).toContain('the offside line was the halfway line')
+    expect(text).not.toMatch(/The defenders/)
+  })
+
+  it('onside: places the receiver in their own half', () => {
+    expect(explainResult(halfwayResult(-1), 9)).toMatch(/^#9 was \d+ cm inside their own half, where nobody can be offside\.$/)
+  })
+
+  it('level: on the halfway line counts as onside', () => {
+    expect(explainResult(halfwayResult(0), 9)).toBe('#9 was exactly on the halfway line. Level counts as onside.')
+  })
+
+  it('matches TEST735 round 9, offside by 1 cm against the halfway line', () => {
+    const round = generateRound('TEST735', 8)
+    const analysis = analyzeScenario(round.scenario)
+    const text = explainResult({ roundIndex: 8, difficulty: round.difficulty, answer: 'offside', correct: true, reactionMs: 0, points: 0, analysis }, 9)
+    expect(text).toContain('#9 was 1 cm past it.')
   })
 })
