@@ -199,6 +199,33 @@ describe('timing modes', () => {
   })
 })
 
+describe('How to play (C7-07)', () => {
+  const rulesText = () => document.querySelector('.rules')?.textContent ?? ''
+
+  it('describes the clock and the speed bonus in timed modes', () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: /how to play/i }))
+    expect(rulesText()).toContain('within 3 seconds')
+    expect(rulesText()).toContain('Faster correct calls earn bonus points')
+  })
+
+  it('promises neither a clock nor a speed bonus in practice mode', () => {
+    renderApp(`?seed=${SEED}&mode=practice`)
+    fireEvent.click(screen.getByRole('button', { name: /how to play/i }))
+    expect(rulesText()).toContain('There is no clock')
+    expect(rulesText()).toContain('Practice has no speed bonus')
+    expect(rulesText()).not.toContain('Faster correct calls earn bonus points')
+    expect(rulesText()).not.toMatch(/within \d+ seconds/)
+  })
+
+  it('follows the mode chosen on the start screen', () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('radio', { name: /practice/i }))
+    fireEvent.click(screen.getByRole('button', { name: /how to play/i }))
+    expect(rulesText()).toContain('Practice has no speed bonus')
+  })
+})
+
 describe('keyboard controls', () => {
   it('ignores keys during the approach, then answers with the arrow keys', () => {
     renderApp()

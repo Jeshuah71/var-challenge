@@ -54,11 +54,14 @@ export function HowToPlay({ timingMode }: { timingMode: TimingMode }) {
             </li>
             <li>
               <p><strong>Make the call.</strong> The play freezes at the moment of the pass. Choose Onside or
-              Offside{windowText ? ` within ${windowText}` : ''}.</p>
+              Offside{windowText ? ` within ${windowText}` : '. There is no clock, so take as long as you need'}.
+              In hard and expert rounds, a precision strip under the pitch lines everyone up on one shared scale.</p>
             </li>
             <li>
-              <p><strong>Check the replay.</strong> The VAR lines show the exact distance. Faster correct
-              calls earn bonus points, and later rounds are closer.</p>
+              <p><strong>Check the replay.</strong> The VAR lines show the exact distance.{' '}
+              {windowText
+                ? 'Faster correct calls earn bonus points, and later rounds are closer.'
+                : 'Practice has no speed bonus: each correct call scores its round’s base points. Later rounds are closer.'}</p>
             </li>
           </ol>
 
