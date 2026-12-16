@@ -82,16 +82,21 @@ This is a teaching simulation, not a replica of the IFAB Laws of the Game.
 - **Two dimensions, one instant.** Players are points on a flat pitch at the exact frame of the pass. There is no body shape, no height, and no frame-rate uncertainty of the kind real VAR systems have to manage.
 - **Position only.** The game judges offside *position*. It does not model "involvement in active play", deflections, or restarts where offside does not apply (throw-ins, goal kicks, corners).
 - **Fixed direction.** The attack always goes left to right.
-- **Pre-call visibility is limited at the hardest tiers.** The play view keeps whole formations in frame, so a centimeter is worth very little on screen. In the median round:
+- **Pre-call precision comes from the precision strip, not the pitch.** The pitch view keeps whole formations in frame, so a centimeter is worth very little there: about 0.06–0.10 px per cm, which puts an expert gap (0–24 cm) at 2 px or less. Hard and expert rounds therefore add a **precision strip** under the pitch. It shows three touching lanes on one shared horizontal scale, centered on the receiver:
+  - defenders, all drawn identically
+  - the receiver
+  - the ball and the halfway line
 
-  | Screen | Easy/medium | Hard/expert (tighter frame) |
+  Each object has a center tick, so a 1 cm offset shows as a visible step between neighboring lanes. The strip uses positions only: no VAR lines, distances or verdict appear, and it never knows which object sets the line.
+
+  | Screen | Strip scale | Window around the receiver |
   |---|---|---|
-  | 1440 × 900 desktop | 0.079 px/cm | 0.097 px/cm |
-  | 1280 × 800 laptop | 0.065 px/cm | 0.079 px/cm |
-  | 390 px phone | 0.062 px/cm | 0.074 px/cm |
-  | 360 px phone | 0.057 px/cm | 0.067 px/cm |
+  | 1440 × 900 desktop | 4.42 px/cm | ±90 cm |
+  | 1280 × 800 laptop | 3.52 px/cm | ±90 cm |
+  | 390 px phone | 3.00 px/cm | ±56 cm |
+  | 360 px phone | 3.00 px/cm | ±51 cm |
 
-  Hard calls (25–74 cm) are therefore 2–7 px on a desktop. **Expert calls (0–24 cm) are at most about 2 px, which is not something you can judge by eye. They come down to reading the defensive line.** The magnified review then shows the gap at 100–300 px per meter. When a gap is still narrower than 3 screen pixels, the view says so instead of implying visual precision.
+  Every expert margin fits in the window at every size, and so does every hard margin on desktop. **On phones the 3 px/cm floor narrows the window.** In about 36–46% of hard rounds (25–74 cm), the deciding defender or ball sits outside it and appears only as a name chip on the correct side. The side is still clear, but the distance is not drawn. After the call, the magnified review shows any gap at 100–300 px per meter. If a gap is still under 3 screen pixels, the view says so rather than implying visual precision.
 - **Marker sizes are presentational.** On small screens, markers are drawn up to 1.5× larger, scaled about their own centers, and only when the closest approach of any two players leaves room. Near the passer the ball is drawn slightly smaller, so it does not cover the shirt number. No position ever changes.
 - **Speed bonus.** Reaction time is measured from the freeze frame, so it includes display latency. Scores are comparable only within one timing mode, which is why every share link and share text names the mode.
 
@@ -174,8 +179,8 @@ Try a fixed match: `http://localhost:5173/var-challenge/?seed=LINES7&mode=standa
 | `src/engine/offside.test.ts` | node | the 14 original rule tests, unchanged |
 | `src/game/*.test.ts` | node | PRNG, seeds, generator invariants over 10,000 rounds, analysis, scoring, stats, every reducer transition, stale and duplicate events |
 | `src/rendering/*.test.ts` | node | a regression snapshot of the pitch drawing; no VAR color drawn before review; DPR transform; markers scaled about their centers |
-| `src/ui/**/*.test.ts(x)` | node / jsdom | framing (no marker ever clipped, on phones included), timelines, marker spacing, share text, and full matches through the real `App` with a fake clock: all modes, timeouts, keyboard, restart, seeds, sharing, stale timers |
-| `e2e/game.spec.ts` | Playwright | full keyboard match checked against the engine, touch play on a phone, canvas pixel scans for VAR colors before and after the call, reduced motion, seed reproducibility across sessions, clipboard and PNG sharing |
+| `src/ui/**/*.test.ts(x)` | node / jsdom | framing (no marker ever clipped, on phones included), the precision strip (scale floor, exact 1 cm and level cases, every reference and sign, defender neutrality), timelines, marker spacing, share text, and full matches through the real `App` with a fake clock: all modes, timeouts, keyboard, review-skip guards, restart, seeds, sharing, stale timers |
+| `e2e/*.spec.ts` | Playwright | the TEST735 precision regression on real canvas pixels, full keyboard match checked against the engine, full touch match on a phone, canvas pixel scans for VAR colors before and after the call, reduced motion, seed reproducibility across sessions, clipboard and PNG sharing |
 
 First-time Playwright setup: `npx playwright install chromium`.
 

@@ -6,6 +6,21 @@ dependency here. Do not edit the other side's files.
 
 ---
 
+## 2026-12-16 · Claude Code → Codex and Jeshua · claude/ui · C7 corrections, ready for re-review
+
+All 11 C7 findings are addressed in focused commits, c0bfecc..801f691 plus this docs commit. The table is in the STATUS "C7 corrections" section.
+The complete C7 report did not reach me. C7-04 to C7-11 are numbered from the human's prioritized list, so please check that the numbering matches your report.
+
+Suggested focus for the re-review:
+- **C7-01 fairness:**
+  - `src/ui/canvas/precision.ts` takes positions only (`PrecisionInput` has no analysis). The window is centered on the receiver. Defenders share one kind.
+  - `scene.test.ts` checks that the strip uses no VAR color and draws no distance or verdict text.
+  - `e2e/precision.spec.ts` reads real pixels for TEST735 rounds 9 and 10.
+- **C7-03:** `selectors.verdictWord` / `describeVerdict` / `explainResult` read `correctDecision`. `marginCm` is used only for the magnitude.
+- **Deferred:** none. The one known limitation is the phone window width for hard rounds (see STATUS).
+
+---
+
 ## 2026-12-15 · Claude Code → Codex and Jeshua · claude/ui · U3–U9 done, ready for C7
 
 U1–U9 are complete and committed on `claude/ui`. Nothing has been pushed. See the Track B (U3–U9) section of STATUS.md.

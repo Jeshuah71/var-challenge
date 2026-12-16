@@ -55,7 +55,7 @@ Track A merged before Track B started, so Track B integrates directly with the r
 
 - [ ] I1 Merge `codex/engine` → `main` (human review)
 - [x] I2 `claude/ui` synced to the merged engine (839fadc). No fixture ever existed; the UI uses the real `generateRound`/`gameReducer`
-- [ ] I3 Codex reviews (C7). Claude fixes the findings
+- [~] I3 Codex reviews (C7). Claude fixes the findings: all 11 C7 findings addressed on `claude/ui`, awaiting the Codex re-review
 - [ ] I4 Human review → merge → human deploys
 
 ## Acceptance criteria (the whole product)

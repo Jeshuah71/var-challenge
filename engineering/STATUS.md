@@ -172,3 +172,35 @@ Playwright 21 passed, 5 skipped by design (keyboard-only on desktop, touch-only 
 - The template leftovers `src/assets/hero.png`, `src/assets/vite.svg` and `public/icons.svg` are unused. Ownership is unclear, so they were left in place.
 
 Defects D7 and D8 are resolved (README, title and meta; `vite base`).
+
+## Track B · Claude Code · 2026-12-16 (C7 corrections)
+
+Codex's C7 verdict was CHANGES REQUIRED, with 11 findings (3 release blockers). All 11 are addressed on `claude/ui`, starting from 1d9547a.
+The full C7 report was not included in the handoff. Findings C7-04 to C7-11 are numbered in the order the human listed them.
+
+| # | Finding | Resolution | Commit |
+|---|---|---|---|
+| C7-01 | Expert calls not judgeable before the answer | Precision strip in hard/expert rounds: shared integer-cm mapping, ≥ 3 px/cm, positions only, neutral defenders, no lines, distances or verdicts. TEST735 r9 (+1 cm, halfway) and r10 (level) are verified in unit tests and on real canvas pixels | c0bfecc |
+| C7-02 | No per-tier stats on results | Easy/Medium/Hard/Expert correct/total from `computeStats().byDifficulty` | 256cd2b |
+| C7-03 | UI re-derived the verdict from `marginCm` | All wording reads `RoundAnalysis.correctDecision`. Tests feed contradictory analyses | efcab01 |
+| C7-04 | Halfway-line explanation inaccurate | Names the second-last defender and the ball (not "the defenders") | b403aeb |
+| C7-05 | Enter could skip reviews | Next ignores auto-repeat and has a 400 ms guard. Shortcuts go through the button | 452af78 |
+| C7-06 | Weak mobile e2e coverage | Every journey runs on mobile: a full touch match, sharing, Play again, and portrait pitch probes | b9150a7 |
+| C7-07 | Practice rules promised a speed bonus | Mode-aware rules | 73ed516 |
+| C7-08 | Inaccurate browser and Node claims | Browser minimums and tested scope documented. `engines` set to ^22.22.2 \|\| ^24.15.0 \|\| >=26 | 69daabe |
+| C7-09 | Unsafe test-helper assertions | Strict getters, throwing e2e helpers, an allowlisted fake 2D context, no setup cast | caa991f |
+| C7-10 | Unused template assets | Removed `src/assets/*` and `public/icons.svg` | e6dd054 |
+| C7-11 | Deployment docs inaccurate | Exact triggers and deploy conditions. Runs on main no longer cancel each other | 801f691 |
+
+**Precision strip (measured):**
+
+| Screen | Scale | Window around the receiver |
+|---|---|---|
+| 1440 × 900 | 4.42 px/cm | ±90 cm |
+| 1280 × 800 | 3.52 px/cm | ±90 cm |
+| 390 × 844 | 3.00 px/cm | ±56 cm |
+| 360 × 800 | 3.00 px/cm | ±51 cm |
+
+Every expert margin falls inside the window at every size. **Limitation:** on phones the deciding object of a hard round (25–74 cm) is off-window in about 36–46% of rounds. It is then shown only as a name chip on the correct side.
+
+**Protected files:** `src/engine`, `src/types`, `src/utils`, `src/game` (contracts included) and the four human draw primitives are unchanged against `main`. The original engine test SHA-256 is unchanged.
