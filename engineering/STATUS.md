@@ -39,8 +39,8 @@ _Last updated: 2026-12-15 by Claude Code (Phase 0, revision 2)_
 | D4 | Canvas not DPR-aware | **Resolved** in U2 (`GameCanvas` backing store = CSS px × DPR, `scene.ts` transform) |
 | D5 | Pitch functions private to `SoccerField.tsx` | **Resolved** in T1c (`drawPitch.ts`) |
 | D6 | `HALFWAY_LINE` not exported | **Resolved** in T1d |
-| D7 | Template README, `<title>` | Open → U9 |
-| D8 | No `vite base` for Pages | Open → U9 |
+| D7 | Template README, `<title>` | **Resolved** in U9 |
+| D8 | No `vite base` for Pages | **Resolved** (`base: '/var-challenge/'`) |
 | D9 | Player-id uniqueness not enforced | Covered by generator invariant |
 
 ## Decisions (human, 2026-12-15)
@@ -131,3 +131,44 @@ A property test projects every player from 1,000 rounds into a 360 px portrait c
 - `frameReview` (magnified review) is part of U5b.
 - `src/components/SoccerField.tsx` is no longer rendered. It is kept until the human approves removing it.
 - Typography uses the system font stack. A self-hosted display face would need approval.
+
+## Track B · Claude Code · 2026-12-15 (U3–U9)
+
+**U1–U9 complete on `claude/ui`.** Stopped for the independent Codex review (C7). Nothing has been pushed, merged or deployed.
+
+Approved refinements were applied first:
+- Start screen: "You are the VAR.", a mode-aware tagline, three timing modes, Start Challenge.
+- Player visibility: markers enlarged about their exact centers where spacing allows.
+- The ball no longer covers the passer's number.
+- `SoccerField.tsx` removed (verified that no imports remained).
+
+No contract, engine or Codex file was changed. `git diff main -- src/engine src/types src/utils src/game src/rendering/drawPitch.ts src/rendering/drawPlayer.ts src/rendering/drawBall.ts src/rendering/drawVARLines.ts` is empty.
+
+| Task | Where |
+|---|---|
+| U3 approach | `ui/canvas/timeline.ts`, `ui/components/GameCanvas.tsx` (one rAF loop; `APPROACH_COMPLETE` from the frame that draws the exact scenario objects) |
+| U4 play | `StartScreen.tsx`, `ActionArea.tsx`, `hooks/useKeyboardControls.ts`, `hooks/useDecisionClock.ts` |
+| U5 reveal | `rendering/scene.ts` (unchanged `drawVARLines` through a growing clip), `hooks/useReviewSequence.ts`, `selectors.explainResult` |
+| U5b magnified | `ui/canvas/framing.layoutReview` (aligned strips), `rendering/drawReviewMarker.ts` (O2–O4) |
+| U6 results | `ResultsScreen.tsx`, `share.ts`, `resultsCard.ts` (1200 × 630 PNG) |
+| U7 a11y | dialog focus restore, focus after restart, live region per phase, reduced motion, contrast, ≥ 44 px targets |
+| U8 tests | `App.test.tsx` (jsdom + fake clock), `scene.test.ts`, `pitch.regression.test.ts`, `e2e/*.spec.ts` |
+| U9 release | `README.md`, `index.html` meta, `vite base '/var-challenge/'`, `.github/workflows/deploy.yml` (deploy gated by `vars.DEPLOY_PAGES`) |
+
+**Validation (final):** lint clean · `npm test` 133/133 (51 engine/game + 82 UI/rendering) · build clean ·
+Playwright 21 passed, 5 skipped by design (keyboard-only on desktop, touch-only on mobile) · original engine test SHA-256 unchanged.
+
+**Visual review:** the production preview was captured at 1440×900, 1280×800, 390×844 and 360×800, in nine states each. Defects found and fixed during the review:
+- clipped review panels at 1280 and on phones
+- muddy gap tint in the magnified view
+- label collisions in the magnified view
+- wrapped results buttons
+
+**Known limitations** (also in the README):
+- Expert margins (0–24 cm) are about 2 px or less in the play view, so they cannot be judged visually before the call. They become visible in the magnified review.
+- The model is center-point and position-only (no body parts, no active-play rules).
+- Gaps under 3 px in the magnified view are flagged rather than drawn as if they were precise.
+- The current streak is derived in the UI (`selectors.currentStreak`), using the same reset rule as `computeStats`.
+- The template leftovers `src/assets/hero.png`, `src/assets/vite.svg` and `public/icons.svg` are unused. Ownership is unclear, so they were left in place.
+
+Defects D7 and D8 are resolved (README, title and meta; `vite base`).

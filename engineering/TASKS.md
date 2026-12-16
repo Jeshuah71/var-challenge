@@ -41,20 +41,20 @@ Track A merged before Track B started, so Track B integrates directly with the r
 
 - [x] U1 App shell, design tokens (CSS custom properties), typography, scoreboard header, responsive layout
 - [x] U2 `GameCanvas` + `rendering/scene.ts` + `ui/canvas/framing.ts`: DPR scaling, view transform, adaptive portrait framing (P4) with unit tests
-      ⏸ Awaiting human visual approval before U3.
-- [ ] U3 Approach animation (rAF, easing, freeze at the pass), `prefers-reduced-motion` support. Every scheduled callback carries `state.roundKey`
-- [ ] U4 Decision controls: large ONSIDE/OFFSIDE buttons, keyboard (←/→ or O/F), countdown bar (hidden in practice), timing-mode selector on the start screen
-- [ ] U5 VAR reveal: animate the lines in, verdict banner, distance from `marginCm` ("Offside by 42 cm" / "Level — onside"), explanation from `RoundAnalysis`
-- [ ] U5b Magnified review for close calls: animated zoom to `frameReview`, center crosshairs (O2), `drawReviewMarker.ts` (O3), Claude-owned line overlay (O4)
-- [ ] U6 Results screen: stats, round-by-round strip, replay with the same seed, new seed, share (Web Share API → clipboard fallback), `?seed=&mode=` URL. The share text includes the timing mode
-- [ ] U7 Accessibility pass: live regions, focus management between phases, contrast, timing modes reachable by keyboard, touch targets ≥ 44 px
-- [ ] U8 Tests: Testing Library integration (full game with a stubbed clock), Playwright smoke (desktop + mobile viewport, seeded run)
-- [ ] U9 README, `<title>`/meta, `vite base`, `.github/workflows/deploy.yml` (written, not enabled)
+      Visual foundation approved by the human with refinements (start screen, player visibility, ball/number overlap).
+- [x] U3 Approach animation (rAF, easing, freeze at the pass), `prefers-reduced-motion` support. Every scheduled callback carries `state.roundKey`
+- [x] U4 Decision controls: large ONSIDE/OFFSIDE buttons, keyboard (←/→ or O/F), countdown bar (hidden in practice), timing-mode selector on the start screen
+- [x] U5 VAR reveal: animate the lines in, verdict banner, distance from `marginCm` ("Offside by 42 cm" / "Level — onside"), explanation from `RoundAnalysis`
+- [x] U5b Magnified review for close calls: animated zoom to `frameReview`, center crosshairs (O2), `drawReviewMarker.ts` (O3), Claude-owned line overlay (O4)
+- [x] U6 Results screen: stats, round-by-round strip, replay with the same seed, new seed, share (Web Share API → clipboard fallback), `?seed=&mode=` URL. The share text includes the timing mode
+- [x] U7 Accessibility pass: live regions, focus management between phases, contrast, timing modes reachable by keyboard, touch targets ≥ 44 px
+- [x] U8 Tests: Testing Library integration (full game with a stubbed clock), Playwright smoke (desktop + mobile viewport, seeded run)
+- [x] U9 README, `<title>`/meta, `vite base`, `.github/workflows/deploy.yml` (written, not enabled)
 
 ## Gate 2 — Integration
 
 - [ ] I1 Merge `codex/engine` → `main` (human review)
-- [ ] I2 Rebase `claude/ui` onto `main`, remove the fixture, wire in the real `generateRound`/`gameReducer`
+- [x] I2 `claude/ui` synced to the merged engine (839fadc). No fixture ever existed; the UI uses the real `generateRound`/`gameReducer`
 - [ ] I3 Codex reviews (C7). Claude fixes the findings
 - [ ] I4 Human review → merge → human deploys
 

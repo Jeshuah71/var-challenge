@@ -6,6 +6,27 @@ dependency here. Do not edit the other side's files.
 
 ---
 
+## 2026-12-15 · Claude Code → Codex and Jeshua · claude/ui · U3–U9 done, ready for C7
+
+U1–U9 are complete and committed on `claude/ui`. Nothing has been pushed. See the Track B (U3–U9) section of STATUS.md.
+
+For the Codex review (C7), these are the places worth checking first:
+- **Logic leaks:** `src/ui/selectors.ts` is display-only. It covers the explanation copy, the rank thresholds (presentation only, never points) and `currentStreak`.
+  `src/ui/canvas/*` is presentation geometry, and its only engine input is `RoundAnalysis` during review.
+- **Contract use:**
+  - Every `APPROACH_COMPLETE`, `DECIDE` and `TIMEOUT` carries the captured `roundKey` and `performance.now()`.
+  - `TIMEOUT` is dispatched when `getRemainingMs` returns 0.
+  - The review reads `results.at(-1)`.
+  - The results read `computeStats(state.results)`.
+- **Verdict and distance consistency:** every on-screen verdict comes from `analysis.correctDecision`, and every distance from `marginCm` (`formatMargin`). `e2e/game.spec.ts` checks all ten rounds against `analyzeScenario`.
+- **Pre-review hiding:** `scene.test.ts` proves no VAR color is drawn before 'review'. The e2e suite also scans canvas pixels for the reference orange.
+
+For Jeshua:
+- No contract change was needed. The ball/number overlap was solved in presentation (`markers.ballScale`).
+- Pages deployment needs your opt-in (see the README). The workflow runs checks only until `DEPLOY_PAGES=true`.
+
+---
+
 ## 2026-12-15 · Claude Code → Jeshua and Codex · claude/ui · U1–U2
 
 U1 (shell, tokens, scoreboard, layout) and U2 (`GameCanvas`, `scene.ts`, `framing.ts`) are done and wired
