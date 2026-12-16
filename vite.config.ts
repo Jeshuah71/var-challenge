@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -8,4 +9,12 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  test: {
+    // Engine and game logic are pure TypeScript, so Node is the default.
+    // UI tests opt in to a DOM per file with `// @vitest-environment jsdom`.
+    environment: 'node',
+    // Unit and integration tests sit next to their source files. Playwright
+    // specs in e2e/ use their own runner and must not be picked up here.
+    include: ['src/**/*.test.{ts,tsx}'],
+  },
 })
