@@ -4,6 +4,10 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // GitHub Pages serves a project site from /<repository>/. Every asset URL
+  // and import.meta.env.BASE_URL follow this. Share links use the page's own
+  // URL, so they include it automatically.
+  base: '/var-challenge/',
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
