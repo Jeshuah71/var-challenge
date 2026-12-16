@@ -28,7 +28,7 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done. Update this file in t
       level and ball-ahead and own-half cases at higher tiers, positions inside the pitch, unique ids, motions for every player
 - [x] C4 Generator property tests over **≥ 1,000 seeds × 10 rounds**: every invariant in CONTRACTS rule 8
 - [x] C5 `scoring.ts` + `stats.ts`. Document the points formula in `STATUS.md`
-- [ ] C6 `machine.ts`: reducer with three timing modes, `getRemainingMs`, late `DECIDE` → timeout, early or practice `TIMEOUT` ignored,
+- [x] C6 `machine.ts`: reducer with three timing modes, `getRemainingMs`, late `DECIDE` → timeout, early or practice `TIMEOUT` ignored,
       stale `roundKey` ignored, single scoring per round, unsupported events → no-op. Full transition and invariant tests
 - [ ] C7 Review the Claude branch (logic leaks into the UI, contract misuse, test quality). Write findings in `HANDOFF.md`
 

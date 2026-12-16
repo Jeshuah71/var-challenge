@@ -83,3 +83,8 @@ Correct answers earn 100, 150, 200 or 250 points by ascending tier.
 Timed modes add floor(base × cap × remaining ms / window ms), with
 a 50% cap in standard and 25% in relaxed. Practice awards base only.
 Wrong answers and timeouts (including the exact deadline) earn zero.
+
+C1–C6 complete on codex/engine. All 49 tests pass across nine files,
+including the 14 unchanged engine tests. Lint and production build pass.
+The property suite covers all four tiers and all three reference sources.
+C7 remains pending separate authorization.
