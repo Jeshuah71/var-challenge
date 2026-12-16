@@ -80,11 +80,11 @@ Rounds 1–3 use 200–500 cm, 4–6 use 75–199 cm, 7–8 use 25–74 cm and
 5,008 offsides, 37 level calls and 398 own-half receivers across 10,000 rounds.
 
 Correct answers earn 100, 150, 200 or 250 points by ascending tier.
-Timed modes add floor(base × cap × remaining ms / window ms), with
-a 50% cap in standard and 25% in relaxed. Practice awards base only.
+Timed modes add Math.round(base × cap × remaining ms / window ms), with
+50% in standard and 25% in relaxed before rounding. Practice awards base only.
 Wrong answers and timeouts (including the exact deadline) earn zero.
 
-C1–C6 complete on codex/engine. All 49 tests pass across nine files,
+C1–C6 complete on codex/engine. All 51 tests pass across nine files,
 including the 14 unchanged engine tests. Lint and production build pass.
 The property suite covers all four tiers and all three reference sources.
 C7 remains pending separate authorization.

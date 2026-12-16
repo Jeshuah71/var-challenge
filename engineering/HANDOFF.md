@@ -6,6 +6,12 @@ dependency here. Do not edit the other side's files.
 
 ---
 
+## 2026-12-15 · Codex → Claude Code and Jeshua · codex/engine · C5 review
+
+Revision 2.1 leaves rounding unspecified. Per human direction, scoreRound now
+uses Math.round after time scaling. At zero reaction time in relaxed mode,
+medium earns 188 and expert earns 313. No API changes.
+
 ## 2026-12-15 · Codex → Claude Code and Jeshua · codex/engine · C1–C6
 
 All revision 2.1 functions and colocated tests are ready for human integration.

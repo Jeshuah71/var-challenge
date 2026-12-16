@@ -18,10 +18,20 @@ it.each([
     }
     const limit = mode === 'standard' ? 3000 : 10000
     const bonus = base / (mode === 'standard' ? 2 : 4)
-    expect(points(mode, 0)).toBe(base + Math.floor(bonus))
-    expect(points(mode, limit / 2)).toBe(base + Math.floor(bonus / 2))
+    expect(points(mode, 0)).toBe(base + Math.round(bonus))
+    expect(points(mode, limit / 2)).toBe(base + Math.round(bonus / 2))
     expect(points(mode, limit - 0.1)).toBe(base)
     expect(points(mode, limit)).toBe(0)
     expect(points(mode, limit + 1)).toBe(0)
   }
+})
+
+it.each([
+  { difficulty: 'medium', maximum: 188, halfway: 169 },
+  { difficulty: 'expert', maximum: 313, halfway: 281 },
+] as const)('rounds fractional relaxed bonuses once for $difficulty', ({ difficulty, maximum, halfway }) => {
+  const points = (reactionMs: number) =>
+    scoreRound({ difficulty, timingMode: 'relaxed', correct: true, reactionMs })
+  expect(points(0)).toBe(maximum)
+  expect(points(5000)).toBe(halfway)
 })

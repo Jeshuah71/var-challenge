@@ -14,7 +14,7 @@ export function scoreRound(input: {
   const limit = DECISION_WINDOW_MS[timingMode]
   if (limit === null) return base
   if (reactionMs >= limit) return 0
-  // Floor only the final bonus so fractional caps (e.g. 37.5) are never exceeded.
+  // Keep fractional caps through time scaling so the bonus is rounded only once.
   const cap = base * (timingMode === 'standard' ? 0.5 : 0.25)
-  return base + Math.floor(cap * (limit - reactionMs) / limit)
+  return base + Math.round(cap * (limit - reactionMs) / limit)
 }
