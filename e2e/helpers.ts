@@ -39,6 +39,8 @@ export async function playRound(page: Page, answer: 'onside' | 'offside' | 'time
     else await decisionButton(page, answer).click()
   }
   await expect(page.locator('.review')).toBeVisible({ timeout: answer === 'timeout' ? 12_000 : 3_000 })
+  // Next accepts input a moment after the verdict appears (C7-05).
+  await expect(page.locator('[data-next-round]')).toHaveAttribute('aria-disabled', 'false')
 }
 
 /** Counts canvas pixels within `tolerance` of an sRGB color. */

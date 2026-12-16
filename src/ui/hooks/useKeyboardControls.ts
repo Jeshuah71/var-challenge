@@ -34,7 +34,11 @@ export function useKeyboardControls(state: GameState, dispatch: Dispatch<GameEve
         const onBody = target === document.body || target === document.documentElement
         if (key === 'n' || (key === 'enter' && onBody)) {
           event.preventDefault()
-          dispatch({ type: 'NEXT_ROUND' })
+          // Go through the Next button itself. It exists only once the verdict
+          // is on screen and ignores input for a moment after that, so the
+          // shortcut can never skip the reveal or the verdict (C7-05).
+          const next = document.querySelector<HTMLButtonElement>('[data-next-round]')
+          if (next && next.getAttribute('aria-disabled') !== 'true') next.click()
         }
       }
     }

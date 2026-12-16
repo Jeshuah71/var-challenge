@@ -617,6 +617,12 @@ button {
   background: var(--color-board-hover);
 }
 
+/* The brief guard after a verdict appears (see NEXT_GUARD_MS): visibly inactive, still focusable. */
+.button-primary[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .button-secondary {
   min-height: 3.25rem;
   background: var(--color-surface);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type Dispatch } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent } from 'react'
 import { TOTAL_ROUNDS, type GameEvent, type GameState, type RoundResult } from '../../game/contracts'
 import { MEASUREMENT_NOTE, describeGap, explainResult, formatSeconds, reviewedResult, verdictWord } from '../selectors'
 import { ArrowRightIcon, CheckIcon, ClockIcon, CrossIcon } from './Icons'
@@ -133,7 +133,24 @@ function VarCheck() {
   )
 }
 
+/**
+ * How long Next stays inactive after the verdict appears. Next takes focus
+ * as soon as the verdict shows, so without this an Enter pressed for the
+ * previous screen, or a held Enter key, would skip a verdict the player
+ * never saw (C7-05).
+ */
+export const NEXT_GUARD_MS = 400
+
 function ReviewPanel({ state, result, onNext }: { state: GameState; result: RoundResult; onNext: () => void }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), NEXT_GUARD_MS)
+    return () => window.clearTimeout(timer)
+  }, [])
+  // A held Enter key auto-repeats, and each repeat would activate the button.
+  const ignoreRepeat = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
+  }
   const last = state.roundIndex + 1 === TOTAL_ROUNDS
   const verdict = result.analysis.correctDecision
   const receiverId = state.round?.scenario.attacker.id ?? 0
@@ -171,7 +188,17 @@ function ReviewPanel({ state, result, onNext }: { state: GameState; result: Roun
             {result.reactionMs === null ? 'points' : `points · ${formatSeconds(result.reactionMs)}`}
           </span>
         </p>
-        <button type="button" className="button button-primary" data-autofocus onClick={onNext} aria-keyshortcuts="N">
+        <button
+          type="button"
+          className="button button-primary"
+          data-autofocus
+          data-next-round
+          // aria-disabled, not disabled: the button keeps focus during the short guard.
+          aria-disabled={!ready}
+          onClick={() => { if (ready) onNext() }}
+          onKeyDown={ignoreRepeat}
+          aria-keyshortcuts="N"
+        >
           {last ? 'See results' : 'Next round'}
           <ArrowRightIcon />
         </button>

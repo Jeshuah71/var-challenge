@@ -10,6 +10,7 @@ import { analyzeScenario } from '../game/analysis'
 import { TOTAL_ROUNDS, type GamePhase } from '../game/contracts'
 import { generateRound } from '../game/generator'
 import App from './App'
+import { NEXT_GUARD_MS } from './components/ActionArea'
 import { explainResult } from './selectors'
 
 const SEED = 'TEST01'
@@ -53,10 +54,16 @@ function finishApproach() {
 function decide(decision: 'onside' | 'offside') {
   fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${decision}`, 'i') }))
 }
-/** Waits for the reveal sequence to show the verdict. */
+/**
+ * Waits for the reveal to show the verdict (760 ms) and for Next to accept
+ * input (NEXT_GUARD_MS later).
+ */
 function finishReveal() {
+  // Two steps, as in a browser: the review panel mounts when the verdict
+  // appears, and only then does its input guard start counting.
   advance(800)
   expect(document.querySelector('.review')).not.toBeNull()
+  advance(NEXT_GUARD_MS + 10)
 }
 function next() {
   fireEvent.click(screen.getByRole('button', { name: /next round|see results/i }))
@@ -320,6 +327,49 @@ describe('a full ten-round match', () => {
     // jsdom has no canvas, so the card cannot render. The UI says so instead of failing silently.
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Download card' })) })
     expect(screen.getByText('This browser could not create the image.')).toBeTruthy()
+  })
+})
+
+describe('reviews cannot be skipped by accident (C7-05)', () => {
+  it('ignores N and Enter while the lines are still drawing', () => {
+    renderApp()
+    start()
+    finishApproach()
+    decide(correctAnswer(SEED, 0))
+    advance(300)
+    fireEvent.keyDown(window, { key: 'n' })
+    fireEvent.keyDown(document.body, { key: 'Enter' })
+    expect(phase()).toBe('review')
+    expect(document.querySelector('.sb-round .sb-value')?.textContent).toBe('01')
+  })
+
+  it('ignores Next for a moment after the verdict appears, then accepts it', () => {
+    renderApp()
+    start()
+    finishApproach()
+    decide(correctAnswer(SEED, 0))
+    advance(800)
+    const button = screen.getByRole('button', { name: /next round/i })
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    fireEvent.click(button)
+    fireEvent.keyDown(window, { key: 'n' })
+    expect(phase()).toBe('review')
+    advance(400)
+    expect(button.getAttribute('aria-disabled')).toBe('false')
+    fireEvent.click(button)
+    expect(phase()).toBe('approach')
+  })
+
+  it('blocks a held Enter key from activating Next', () => {
+    renderApp()
+    start()
+    finishApproach()
+    decide(correctAnswer(SEED, 0))
+    finishReveal()
+    const button = screen.getByRole('button', { name: /next round/i })
+    // fireEvent returns false when the handler called preventDefault.
+    expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(false)
+    expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true)
   })
 })
 
