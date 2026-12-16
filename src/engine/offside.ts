@@ -5,8 +5,7 @@
  */
 
 import type { Player, Ball, Scenario, Decision } from '../types/game'
-// Standard field length used by our simulation in meter
-const FIELD_LENGTH = 105
+import { FIELD_LENGTH } from '../utils/coordinates'
 
 // Calculate the midfield position
 // Players cannot be offside in their own half.
