@@ -7,7 +7,7 @@
  */
 
 import { DECISION_WINDOW_MS, TOTAL_ROUNDS } from '../game/contracts'
-import type { DifficultyTier, GameState, RoundResult, TimingMode } from '../game/contracts'
+import type { DifficultyTier, GameState, GameStats, RoundResult, TimingMode } from '../game/contracts'
 
 export const DIFFICULTY_LABEL: Readonly<Record<DifficultyTier, string>> = {
   easy: 'Easy',
@@ -50,10 +50,91 @@ export function formatMargin(marginCm: number): string {
   return cm < 100 ? `${cm} cm` : `${(cm / 100).toFixed(2)} m`
 }
 
+/** The distance label on the magnified bracket: "42 cm", or "Level". */
+export function describeDistance(marginCm: number): string {
+  return marginCm === 0 ? 'Level' : formatMargin(marginCm)
+}
+
+/** The line under the big verdict word: "by 42 cm", or "Level with the line". */
+export function describeGap(marginCm: number): string {
+  return marginCm === 0 ? 'Level with the line' : `by ${formatMargin(marginCm)}`
+}
+
 /** "Offside by 42 cm", "Onside by 1.20 m" or "Level — onside". */
 export function describeVerdict(marginCm: number): string {
   if (marginCm === 0) return 'Level — onside'
   return `${marginCm > 0 ? 'Offside' : 'Onside'} by ${formatMargin(marginCm)}`
+}
+
+/**
+ * One or two sentences on why the call is what it is, written from
+ * RoundAnalysis. The engine returns data, and the UI writes the words (CONTRACTS).
+ */
+export function explainResult(result: RoundResult, receiverId: number): string {
+  const { marginCm, reference, secondLastDefenderId } = result.analysis
+  const who = `#${receiverId}`
+  const distance = formatMargin(marginCm)
+
+  if (reference === 'halfway-line') {
+    if (marginCm === 0) return `${who} was exactly on the halfway line. Level counts as onside.`
+    return marginCm > 0
+      ? `The defenders and the ball were in ${who}'s own half, so the line sat at halfway. ${who} was ${distance} past it.`
+      : `${who} was ${distance} inside their own half, where nobody can be offside.`
+  }
+
+  const line = reference === 'ball'
+    ? 'the ball, which was ahead of the second-last defender'
+    : `the second-last defender, #${secondLastDefenderId}`
+  if (marginCm === 0) return `${who} was exactly level with ${line}. Level counts as onside.`
+  return `${who} was ${distance} ${marginCm > 0 ? 'beyond' : 'behind'} ${line}, when the ball was played.`
+}
+
+/** The note shown under every review, so the simplification is never hidden. */
+export const MEASUREMENT_NOTE =
+  'Measured between marker centers: a simplified model of the law, which uses body parts.'
+
+/** Seconds with two decimals for reaction times, e.g. 1234 → "1.23 s". */
+export function formatSeconds(ms: number | null): string {
+  return ms === null ? '—' : `${(ms / 1000).toFixed(2)} s`
+}
+
+export const MODE_LABEL: Readonly<Record<TimingMode, string>> = {
+  standard: 'Standard',
+  relaxed: 'Relaxed',
+  practice: 'Practice',
+}
+
+/** "3 s", "10 s" or "Untimed", for compact mode labels. */
+export function modeWindowLabel(mode: TimingMode): string {
+  const ms = DECISION_WINDOW_MS[mode]
+  return ms === null ? 'Untimed' : `${ms / 1000} s`
+}
+
+/** The start-screen line, adapted to the timing mode. */
+export function startTagline(mode: TimingMode): string {
+  const ms = DECISION_WINDOW_MS[mode]
+  const clock = ms === null ? 'No clock.' : `${ms / 1000} seconds.`
+  return `${TOTAL_ROUNDS} rounds. ${clock} Every centimeter matters.`
+}
+
+/** A one-character mark per round for the results strip and share text (text symbols, not emoji). */
+export function resultMark(result: RoundResult): '✓' | '✕' | '–' {
+  if (result.answer === 'timeout') return '–'
+  return result.correct ? '✓' : '✕'
+}
+
+/**
+ * The referee rank, from the number of correct calls. These are fixed
+ * presentation thresholds. They do not affect points, which come only from
+ * scoreRound.
+ */
+export function refereeRank(stats: GameStats): { title: string; blurb: string } {
+  const { correct } = stats
+  if (correct === TOTAL_ROUNDS) return { title: 'Elite VAR', blurb: 'A perfect ten. Not a single call overturned.' }
+  if (correct >= 8) return { title: 'International referee', blurb: 'Sharp eyes under pressure.' }
+  if (correct >= 6) return { title: 'Professional referee', blurb: 'Solid on the clear calls. The tight ones decide matches.' }
+  if (correct >= 4) return { title: 'Assistant referee', blurb: 'Keep your eyes on that second-last defender.' }
+  return { title: 'Trainee referee', blurb: 'Every VAR starts somewhere. Try practice mode.' }
 }
 
 /** Seconds with one decimal for the clock, e.g. 2400 → "2.4". */
