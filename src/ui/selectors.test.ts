@@ -6,6 +6,8 @@ import {
   announcePhase,
   currentStreak,
   describeVerdict,
+  explainResult,
+  verdictWord,
   formatClock,
   formatMargin,
   formatRound,
@@ -60,10 +62,52 @@ describe('margin copy', () => {
     expect(formatMargin(120)).toBe('1.20 m')
   })
 
-  it('follows marginCm > 0 ⇔ offside, with 0 reading as level', () => {
-    expect(describeVerdict(42)).toBe('Offside by 42 cm')
-    expect(describeVerdict(-250)).toBe('Onside by 2.50 m')
-    expect(describeVerdict(0)).toBe('Level — onside')
+  it('formats consistent engine analyses, with 0 reading as level', () => {
+    expect(describeVerdict({ correctDecision: 'offside', marginCm: 42 })).toBe('Offside by 42 cm')
+    expect(describeVerdict({ correctDecision: 'onside', marginCm: -250 })).toBe('Onside by 2.50 m')
+    expect(describeVerdict({ correctDecision: 'onside', marginCm: 0 })).toBe('Level — onside')
+  })
+})
+
+/**
+ * C7-03 regression: the verdict shown to the player is the engine's
+ * correctDecision, never a re-derivation from the sign of marginCm. These
+ * analyses are deliberately inconsistent (analyzeScenario would never
+ * produce them), so any wording that follows the sign instead of the
+ * supplied decision fails.
+ */
+describe('presentation uses the authoritative engine verdict', () => {
+  const contradictory = (correctDecision: 'onside' | 'offside', marginCm: number): RoundResult => {
+    const base = result(true)
+    return { ...base, answer: correctDecision, analysis: { ...base.analysis, correctDecision, marginCm } }
+  }
+
+  it('words the verdict from correctDecision, not from the sign of marginCm', () => {
+    expect(verdictWord({ correctDecision: 'onside' })).toBe('Onside')
+    expect(describeVerdict({ correctDecision: 'onside', marginCm: 42 })).toBe('Onside by 42 cm')
+    expect(describeVerdict({ correctDecision: 'offside', marginCm: -42 })).toBe('Offside by 42 cm')
+    expect(describeVerdict({ correctDecision: 'offside', marginCm: 0 })).toBe('Level — offside')
+  })
+
+  it('explains which side of the line from correctDecision', () => {
+    expect(explainResult(contradictory('onside', 42), 9)).toContain('42 cm behind')
+    expect(explainResult(contradictory('offside', -42), 9)).toContain('42 cm beyond')
+    // "Level counts as onside" is only stated when the engine says onside.
+    expect(explainResult(contradictory('offside', 0), 9)).not.toContain('Level counts as onside')
+  })
+
+  it('announces the supplied verdict to screen readers', () => {
+    let state: GameState = createInitialState('AUTH01')
+    state = gameReducer(state, { type: 'START', seed: 'AUTH01', timingMode: 'practice' })
+    state = gameReducer(state, { type: 'APPROACH_COMPLETE', roundKey: state.roundKey, at: 10 })
+    state = gameReducer(state, { type: 'DECIDE', roundKey: state.roundKey, decision: 'onside', at: 20 })
+    const [real] = state.results
+    const flipped: GameState = {
+      ...state,
+      results: [{ ...real, analysis: { ...real.analysis, correctDecision: real.analysis.correctDecision === 'onside' ? 'offside' : 'onside' } }],
+    }
+    const word = flipped.results[0].analysis.correctDecision === 'offside' ? /^(Offside|Level — offside)/ : /^(Onside|Level — onside)/
+    expect(announcePhase(flipped)).toMatch(word)
   })
 })
 

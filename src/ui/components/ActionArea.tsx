@@ -1,6 +1,6 @@
 import { useEffect, useRef, type Dispatch } from 'react'
 import { TOTAL_ROUNDS, type GameEvent, type GameState, type RoundResult } from '../../game/contracts'
-import { MEASUREMENT_NOTE, describeGap, explainResult, formatSeconds, reviewedResult } from '../selectors'
+import { MEASUREMENT_NOTE, describeGap, explainResult, formatSeconds, reviewedResult, verdictWord } from '../selectors'
 import { ArrowRightIcon, CheckIcon, ClockIcon, CrossIcon } from './Icons'
 
 interface ActionAreaProps {
@@ -154,7 +154,7 @@ function ReviewPanel({ state, result, onNext }: { state: GameState; result: Roun
           <span className="review-outcome-points"> · +{result.points}</span>
         </p>
         <p className="review-call-line">
-          <span className="review-word" data-verdict={verdict}>{verdict === 'offside' ? 'Offside' : 'Onside'}</span>
+          <span className="review-word" data-verdict={verdict}>{verdictWord(result.analysis)}</span>
           <span className="review-distance">{describeGap(result.analysis.marginCm)}</span>
         </p>
       </div>

@@ -7,7 +7,7 @@
  */
 
 import { DECISION_WINDOW_MS, TOTAL_ROUNDS } from '../game/contracts'
-import type { DifficultyTier, GameState, GameStats, RoundResult, TimingMode } from '../game/contracts'
+import type { DifficultyTier, GameState, GameStats, RoundAnalysis, RoundResult, TimingMode } from '../game/contracts'
 
 export const DIFFICULTY_LABEL: Readonly<Record<DifficultyTier, string>> = {
   easy: 'Easy',
@@ -60,10 +60,21 @@ export function describeGap(marginCm: number): string {
   return marginCm === 0 ? 'Level with the line' : `by ${formatMargin(marginCm)}`
 }
 
+/**
+ * The verdict word, taken only from the engine's own decision
+ * (RoundAnalysis.correctDecision, which is evaluateOffside). The UI never
+ * re-derives onside or offside from the sign of marginCm. marginCm supplies
+ * only the size of the gap.
+ */
+export function verdictWord(analysis: Pick<RoundAnalysis, 'correctDecision'>): 'Offside' | 'Onside' {
+  return analysis.correctDecision === 'offside' ? 'Offside' : 'Onside'
+}
+
 /** "Offside by 42 cm", "Onside by 1.20 m" or "Level — onside". */
-export function describeVerdict(marginCm: number): string {
-  if (marginCm === 0) return 'Level — onside'
-  return `${marginCm > 0 ? 'Offside' : 'Onside'} by ${formatMargin(marginCm)}`
+export function describeVerdict(analysis: Pick<RoundAnalysis, 'correctDecision' | 'marginCm'>): string {
+  const word = verdictWord(analysis)
+  if (analysis.marginCm === 0) return `Level — ${word.toLowerCase()}`
+  return `${word} by ${formatMargin(analysis.marginCm)}`
 }
 
 /**
@@ -71,13 +82,16 @@ export function describeVerdict(marginCm: number): string {
  * RoundAnalysis. The engine returns data, and the UI writes the words (CONTRACTS).
  */
 export function explainResult(result: RoundResult, receiverId: number): string {
-  const { marginCm, reference, secondLastDefenderId } = result.analysis
+  const { marginCm, reference, secondLastDefenderId, correctDecision } = result.analysis
   const who = `#${receiverId}`
   const distance = formatMargin(marginCm)
+  // Which side of the line the receiver was on comes from the engine's verdict.
+  const offside = correctDecision === 'offside'
+  const level = marginCm === 0 && !offside
 
   if (reference === 'halfway-line') {
-    if (marginCm === 0) return `${who} was exactly on the halfway line. Level counts as onside.`
-    return marginCm > 0
+    if (level) return `${who} was exactly on the halfway line. Level counts as onside.`
+    return offside
       ? `The defenders and the ball were in ${who}'s own half, so the line sat at halfway. ${who} was ${distance} past it.`
       : `${who} was ${distance} inside their own half, where nobody can be offside.`
   }
@@ -85,8 +99,8 @@ export function explainResult(result: RoundResult, receiverId: number): string {
   const line = reference === 'ball'
     ? 'the ball, which was ahead of the second-last defender'
     : `the second-last defender, #${secondLastDefenderId}`
-  if (marginCm === 0) return `${who} was exactly level with ${line}. Level counts as onside.`
-  return `${who} was ${distance} ${marginCm > 0 ? 'beyond' : 'behind'} ${line}, when the ball was played.`
+  if (level) return `${who} was exactly level with ${line}. Level counts as onside.`
+  return `${who} was ${distance} ${offside ? 'beyond' : 'behind'} ${line}, when the ball was played.`
 }
 
 /** The note shown under every review, so the simplification is never hidden. */
@@ -173,7 +187,7 @@ export function announcePhase(state: GameState): string {
       const result = reviewedResult(state)
       if (!result) return ''
       const call = result.answer === 'timeout' ? 'Time expired' : `You called ${result.answer}`
-      return `${describeVerdict(result.analysis.marginCm)}. ${call}. ${result.correct ? 'Correct' : 'Incorrect'}, ${result.points} points.`
+      return `${describeVerdict(result.analysis)}. ${call}. ${result.correct ? 'Correct' : 'Incorrect'}, ${result.points} points.`
     }
     case 'complete':
       return `Full time. Final score ${state.score}.`

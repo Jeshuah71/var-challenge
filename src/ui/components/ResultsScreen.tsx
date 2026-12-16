@@ -104,7 +104,7 @@ export function ResultsScreen({ state, onPlayAgain, onNewMatch }: ResultsScreenP
                 <span className="results-round-mark" aria-hidden="true">{mark}</span>
                 <span className="visually-hidden">
                   {outcome === 'timeout' ? 'Timed out' : outcome === 'correct' ? 'Correct' : 'Incorrect'}.{' '}
-                  {DIFFICULTY_LABEL[result.difficulty]}. {describeVerdict(result.analysis.marginCm)}.
+                  {DIFFICULTY_LABEL[result.difficulty]}. {describeVerdict(result.analysis)}.
                 </span>
                 <span className="results-round-margin" aria-hidden="true">
                   {result.analysis.marginCm === 0 ? 'Level' : formatMargin(result.analysis.marginCm)}
