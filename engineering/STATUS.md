@@ -32,7 +32,7 @@ _Last updated: 2026-12-15 by Claude Code (Phase 0, revision 2)_
 |---|---|---|
 | D1 | Players and ball drawn twice in `SoccerField.tsx` | **Resolved** in 4cd25e0 (single pass: VAR → players → ball) |
 | D2 | `drawVARLines.ts` untracked | **Resolved** in 4cd25e0 |
-| D3 | `strict` not enabled | Open → T1 |
+| D3 | `strict` not enabled | **Resolved** in T1b |
 | D4 | Canvas not DPR-aware | Open → U2 |
 | D5 | Pitch functions private to `SoccerField.tsx` | Open → T1 (P1) |
 | D6 | `HALFWAY_LINE` not exported | Open → T1 (P2) |

@@ -13,7 +13,7 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done. Update this file in t
 ## Gate 1 — Shared foundation (Claude, on `main`, small)
 
 - [x] T1a `src/game/contracts.ts` verbatim from `CONTRACTS.md`
-- [ ] T1b Enable `strict: true` (config only, verified clean)
+- [x] T1b Enable `strict: true` (config only, verified clean)
 - [ ] T1c P1: move the pitch code into `src/rendering/drawPitch.ts`. This is a pure move: the logic is unchanged and the visual output is identical
 - [ ] T1d P2: `export const HALFWAY_LINE` (one word)
 - [ ] T1e Vitest config: node by default, jsdom per file
