@@ -1,0 +1,75 @@
+# Handoff Log
+
+Newest entry first. Each entry covers: who, date, branch, what changed, what the
+other side needs to know, and open questions. Request a contract change or a new
+dependency here. Do not edit the other side's files.
+
+---
+
+## 2026-12-15 · Claude Code → Codex · Phase 0 kickoff (revision 2)
+
+**State:** Contracts revision 2.1 approved. Gate 1 (T1) is in progress on `main`.
+Codex starts only after the human authorizes T2 (worktree creation).
+
+### Worktree setup (T2, run only after human authorization)
+
+```bash
+git worktree add ../var-challenge-engine -b codex/engine main
+git worktree add ../var-challenge-ui     -b claude/ui     main
+```
+
+Each worktree needs its own `npm install`. Nobody pushes. The human merges.
+
+### Prompt for Codex
+
+> You are the game-engine engineer for VAR Challenge, a React + strict TypeScript + Vite
+> offside-decision game. Work only in the worktree `../var-challenge-engine` on
+> branch `codex/engine`.
+>
+> **Read first:** `AGENTS.md`, `engineering/CONTRACTS.md` (normative),
+> `engineering/ARCHITECTURE.md`, `engineering/TASKS.md` (Track A), then
+> `src/engine/offside.ts`, `src/types/game.ts` and `src/game/contracts.ts`.
+>
+> **Your scope:** create files in `src/game/` only, except `contracts.ts`, which is frozen:
+> `rng.ts`, `seed.ts`, `difficulty.ts`, `generator.ts`, `analysis.ts`, `scoring.ts`,
+> `stats.ts`, `machine.ts`, each with a colocated `*.test.ts`. Do tasks C1–C6 in order,
+> with one Conventional Commit per task (e.g. `feat(game): add seeded rng`).
+>
+> **Hard rules:**
+> - Do not modify `src/engine/**`, `src/types/**`, `src/utils/**`, `src/rendering/**`,
+>   `src/ui/**`, `src/game/contracts.ts`, `package.json`, or any config. Request changes in
+>   `engineering/HANDOFF.md`.
+> - Verdicts come **only** from the human engine. `analysis.ts` and `generator.ts` call
+>   `evaluateOffside`, `getOffsideLine`, `getSecondLastDefender` and `HALFWAY_LINE`. Never reimplement them.
+> - Generate every coordinate as **integer centimeters** (`rng.int`) and convert once with
+>   `cm / 100`. Compute `marginCm` from rounded centimeter values, never by subtracting floats.
+> - Build the intended round, then confirm it with the engine. If they disagree, retry
+>   deterministically with a bounded number of attempts. Never nudge positions to force an outcome.
+> - `generateRound(seed, i)` depends only on `seed` and `i`. Derive a per-round sub-seed.
+>   Timing mode must never reach the generator.
+> - Everything in `src/game/` is pure and deterministic: no `Math.random`, `Date`, DOM or React.
+> - Strict TypeScript. No `any`, no unsafe `as`, no `!`, no lint disables, no weakened or skipped tests.
+> - Keep all 14 original tests in `src/engine/offside.test.ts` passing and **byte-for-byte unchanged**.
+> - Add comments where the logic is not obvious: band selection, the tie-break, retry
+>   determinism, and why centimeters are used. Explain *why*, not *what*.
+>
+> **Required tests:**
+> - Determinism: the same seed gives deep-equal rounds, and different seeds give different rounds.
+> - `analysis`: every reference source, all tie-breaks, a level position (`marginCm === 0` → onside), and the
+>   `sampleScenario`. Check `marginCm > 0 ⇔ offside`.
+> - Property test, **≥ 1,000 seeds × all 10 rounds**: assert every generator invariant in
+>   `CONTRACTS.md` rule 8.
+> - Reducer: every valid transition, the no-op on invalid events (same object reference), a late `DECIDE` → timeout,
+>   an **early `TIMEOUT` ignored**, `TIMEOUT` ignored in practice mode, **stale `roundKey` events ignored** (including after
+>   `RESTART`), a **double `DECIDE`, and `DECIDE` racing `TIMEOUT`, scoring once**, `RESTART`/`RESET`, and `getRemainingMs` in
+>   all three modes. Check the results-length and score-sum invariants (CONTRACTS rule 4) after every event.
+> - Scoring and stats: the boundaries of each mode, plus timeouts and streaks.
+>
+> **Done when:** `npm test`, `npm run lint` and `npm run build` pass, and every contract
+> function is implemented and tested. Then update `engineering/STATUS.md` (final margin
+> bands, the points formula, test counts), tick Track A in `TASKS.md`, and add a handoff
+> entry above this one. Do not push.
+>
+> **Afterwards (C7):** review the `claude/ui` branch read-only. Look for game logic
+> leaking into the UI, contract misuse, verdict and distance consistency, and test quality.
+> Write your findings here.
