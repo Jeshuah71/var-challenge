@@ -35,7 +35,17 @@ const phase = (): GamePhase | undefined => {
   const value = document.querySelector<HTMLElement>('.app')?.dataset.phase
   return value === 'ready' || value === 'approach' || value === 'decision' || value === 'review' || value === 'complete' ? value : undefined
 }
-const liveRegion = () => document.querySelector('.app > [role="status"]')?.textContent ?? ''
+/**
+ * Text of a required element. It throws instead of returning '' when the
+ * element is missing, so a negative assertion such as "the live region does
+ * not mention a verdict" cannot pass just because nothing was found.
+ */
+function requiredText(selector: string): string {
+  const element = document.querySelector(selector)
+  if (!element) throw new Error(`Expected ${selector} to be rendered`)
+  return element.textContent ?? ''
+}
+const liveRegion = () => requiredText('.app > [role="status"]')
 const correctAnswer = (seed: string, roundIndex: number) => analyzeScenario(generateRound(seed, roundIndex).scenario).correctDecision
 const wrong = (decision: 'onside' | 'offside') => (decision === 'onside' ? 'offside' : 'onside')
 
@@ -200,7 +210,7 @@ describe('timing modes', () => {
 })
 
 describe('How to play (C7-07)', () => {
-  const rulesText = () => document.querySelector('.rules')?.textContent ?? ''
+  const rulesText = () => requiredText('.rules')
 
   it('describes the clock and the speed bonus in timed modes', () => {
     renderApp()
@@ -406,7 +416,7 @@ describe('no premature VAR information', () => {
     start()
     for (const step of [600, 1300]) {
       advance(step)
-      const text = document.body.textContent ?? ''
+      const text = requiredText('.app')
       expect(text).not.toMatch(/by \d|Level with the line|Correct ·|Incorrect ·|second-last defender, #/)
       expect(document.querySelector('.review, .magnify-toggle')).toBeNull()
       expect(liveRegion()).not.toMatch(/Offside by|Onside by|Level/)

@@ -168,7 +168,9 @@ test.describe('the VAR reveal', () => {
       await openMatch(page, seed)
       await start(page)
       await playRound(page, correctAnswer(seed, 0))
-      explanations.push((await page.locator('.review-explanation').textContent()) ?? '')
+      const explanation = await page.locator('.review-explanation').textContent()
+      if (explanation === null) throw new Error('the review has no explanation')
+      explanations.push(explanation)
       await context.close()
     }
     const analysis = analyzeScenario(generateRound(seed, 0).scenario)

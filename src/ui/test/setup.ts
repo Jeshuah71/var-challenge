@@ -31,7 +31,9 @@ if (typeof window !== 'undefined') {
 
   // jsdom prints "not implemented" for getContext. Returning null exercises
   // the same no-context path a browser without canvas support would take.
-  HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = function getContext() {
+    return null
+  }
 
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
     this.open = true

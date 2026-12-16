@@ -129,3 +129,22 @@ describe('drawScene: transforms and sizing', () => {
     }
   })
 })
+
+describe('the recording context is strict (C7-09)', () => {
+  it('rejects members that a real CanvasRenderingContext2D does not have', () => {
+    const { ctx } = createRecordingContext()
+    expect(() => Reflect.get(ctx, 'drawRoundedBox')).toThrow(TypeError)
+    expect(() => Reflect.set(ctx, 'fillColour', 'red')).toThrow(TypeError)
+  })
+
+  it('still accepts everything the real draw code uses', () => {
+    const { ctx } = createRecordingContext()
+    const round = generateRound('STRICT', 9)
+    const layout = layoutReview(analyzeScenario(round.scenario), round.scenario.attacker.position, 900, 600)
+    expect(() => drawScene(ctx, {
+      width: 900, height: 600, dpr: 2, view, phase: 'review', round,
+      precision: layoutPrecision(precisionInput(round), 900, 600),
+      review: { analysis: analyzeScenario(round.scenario), reveal: revealStages(5000, false), magnify: 1, layout, distanceLabel: '3 cm' },
+    })).not.toThrow()
+  })
+})

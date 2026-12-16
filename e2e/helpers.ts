@@ -46,9 +46,10 @@ export async function playRound(page: Page, answer: 'onside' | 'offside' | 'time
 /** Counts canvas pixels within `tolerance` of an sRGB color. */
 export async function countCanvasPixels(page: Page, rgb: [number, number, number], tolerance = 14): Promise<number> {
   return page.locator('canvas').evaluate((canvas, [r, g, b, tol]) => {
-    if (!(canvas instanceof HTMLCanvasElement)) return -1
+    // Fail loudly: a missing canvas must never read as "0 matching pixels".
+    if (!(canvas instanceof HTMLCanvasElement)) throw new Error('the pitch is not a canvas')
     const ctx = canvas.getContext('2d')
-    if (!ctx) return -1
+    if (!ctx) throw new Error('no 2d context')
     const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height)
     let count = 0
     for (let i = 0; i < data.length; i += 4) {
