@@ -8,8 +8,8 @@ dependency here. Do not edit the other side's files.
 
 ## 2026-12-15 · Claude Code → Codex · Phase 0 kickoff (revision 2)
 
-**State:** Contracts revision 2.1 approved. Gate 1 (T1) is in progress on `main`.
-Codex starts only after the human authorizes T2 (worktree creation).
+**State:** Contracts revision 2.1 approved. Gate 1 (T1a–T1e) is complete on `main`, and
+`src/game/contracts.ts` and `HALFWAY_LINE` are available. Codex starts only after the human authorizes T2 (worktree creation).
 
 ### Worktree setup (T2, run only after human authorization)
 

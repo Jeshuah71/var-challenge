@@ -2,16 +2,19 @@
 
 _Last updated: 2026-12-15 by Claude Code (Phase 0, revision 2)_
 
-**Phase:** Gate 1, authorized 2026-12-15. `CONTRACTS.md` revision 2.1 is approved.
+**Phase:** Gate 1 **complete** (2026-12-15). `CONTRACTS.md` revision 2.1 is approved and frozen.
+**Next:** the human reviews Gate 1, then authorizes T2 (worktrees). Track A and Track B have not started.
 
-## Baseline (main @ 4cd25e0)
+## Baseline (after Gate 1)
 
 | Check | Result |
 |---|---|
 | `npm test` | 14/14 pass (`src/engine/offside.test.ts`) |
 | `npm run lint` | clean |
 | `tsc -b` | clean |
-| `tsc --strict` probe | clean. `strict` is not yet enabled (T1). |
+| `strict` | enabled in `tsconfig.app.json` and `tsconfig.node.json`; clean |
+| `npm run build` | clean |
+| Original test file | SHA-256 `9104901f…89f7`, unchanged since 91f805e |
 | Playwright | not installed |
 | Git remote | none |
 
@@ -21,7 +24,7 @@ _Last updated: 2026-12-15 by Claude Code (Phase 0, revision 2)_
 - Offside engine: second-last opponent, line = `max(defender, ball, halfway)`, strict `>` — `src/engine/offside.ts`
 - 14 unit tests — `src/engine/offside.test.ts`
 - Meter → pixel conversion (105×68 m → 1050×680 px) — `src/utils/coordinates.ts`
-- Pitch rendering — currently inside `src/components/SoccerField.tsx` (moving to `drawPitch.ts`, P1)
+- Pitch rendering — `src/rendering/drawPitch.ts` (moved verbatim from `SoccerField.tsx`, P1)
 - Player, ball and VAR-line rendering — `src/rendering/`
 - Sample scenario — `src/engine/sampleScenario.ts`
 - Distance: pixels only, inside `drawVARLines`. Exact `marginCm` arrives with Codex's `analysis.ts`.
