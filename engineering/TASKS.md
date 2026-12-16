@@ -23,7 +23,7 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done. Update this file in t
 ## Track A — Codex (`codex/engine` worktree, `src/game/**` only)
 
 - [x] C1 `rng.ts` (seeded PRNG, e.g. a string hash + mulberry32) and `seed.ts`. Tests: determinism, distribution sanity, seed validation
-- [ ] C2 `analysis.ts` wraps the engine: margin, reference source, tie-break. Tests include every human test case
+- [x] C2 `analysis.ts` wraps the engine: margin, reference source, tie-break. Tests include every human test case
 - [ ] C3 `difficulty.ts` + `generator.ts`: tiers by round index, about a 50/50 verdict split, margins narrowing by tier,
       level and ball-ahead and own-half cases at higher tiers, positions inside the pitch, unique ids, motions for every player
 - [ ] C4 Generator property tests over **≥ 1,000 seeds × 10 rounds**: every invariant in CONTRACTS rule 8
