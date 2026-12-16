@@ -35,7 +35,7 @@ _Last updated: 2026-12-15 by Claude Code (Phase 0, revision 2)_
 | D3 | `strict` not enabled | **Resolved** in T1b |
 | D4 | Canvas not DPR-aware | Open → U2 |
 | D5 | Pitch functions private to `SoccerField.tsx` | **Resolved** in T1c (`drawPitch.ts`) |
-| D6 | `HALFWAY_LINE` not exported | Open → T1 (P2) |
+| D6 | `HALFWAY_LINE` not exported | **Resolved** in T1d |
 | D7 | Template README, `<title>` | Open → U9 |
 | D8 | No `vite base` for Pages | Open → U9 |
 | D9 | Player-id uniqueness not enforced | Covered by generator invariant |

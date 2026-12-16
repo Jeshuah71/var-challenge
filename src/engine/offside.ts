@@ -9,7 +9,7 @@ import { FIELD_LENGTH } from '../utils/coordinates'
 
 // Calculate the midfield position
 // Players cannot be offside in their own half.
-const HALFWAY_LINE = FIELD_LENGTH / 2
+export const HALFWAY_LINE = FIELD_LENGTH / 2
 
 /**
  * Finds the second-last opponent based on
